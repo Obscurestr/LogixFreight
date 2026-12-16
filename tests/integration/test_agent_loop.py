@@ -413,7 +413,7 @@ async def test_index_serves_web_ui(api_client: Callable[..., httpx.AsyncClient])
     async with api_client() as client:
         r = await client.get("/")
     assert r.status_code == 200 and "text/html" in r.headers["content-type"]
-    for marker in ("What the agent did", "data-confirm", 'id="role"', "/chat/stream"):
+    for marker in ("What the agent did", "data-confirm", 'const ROLE = "viewer"', "/chat/stream"):
         assert marker in r.text
 
 

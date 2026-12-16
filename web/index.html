@@ -19,14 +19,6 @@
   .strip { background: var(--navy); color: #fff; font-size: 13px; }
   .strip .in { max-width: 1240px; margin: 0 auto; padding: 8px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .strip .region { font-weight: 600; letter-spacing: .01em; }
-  .strip .right { display: flex; align-items: center; gap: 18px; }
-  .health { opacity: .9; }
-  .health b { font-weight: 400; margin-right: 10px; }
-  .health b::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--bad); vertical-align: 1px; }
-  .health b.ok::before { background: var(--ok); }
-  .strip label { opacity: .8; margin-right: 6px; }
-  .strip select { color: #fff; background: transparent; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 3px 12px; cursor: pointer; }
-  .strip select option { color: var(--ink); }
 
   /* Header */
   header { background: var(--panel); border-bottom: 1px solid var(--line); }
@@ -111,11 +103,9 @@
     .tiles { padding: 24px 16px; grid-template-columns: minmax(0, 1fr); }
     .composer .row { padding-left: 14px; }
     .composer .pill { padding: 10px 18px; }
-    .strip .region { display: none; }
     header .in, .strip .in { padding-left: 16px; padding-right: 16px; }
     .brand .sub { display: none; }
     .brand .name { font-size: 20px; }
-    .strip label { display: none; }
     .hint { display: none; }
   }
 </style>
@@ -124,13 +114,6 @@
 <div class="strip">
   <div class="in">
     <span class="region">Serbia · Operations desk</span>
-    <div class="right">
-      <span class="health" id="health">checking services…</span>
-      <span><label for="role">Role</label><select id="role">
-        <option value="viewer">viewer</option>
-        <option value="operator">operator</option>
-      </select></span>
-    </div>
   </div>
 </div>
 
@@ -186,13 +169,15 @@ const HERO = `<section class="hero" id="empty">
   <div class="tiles" id="examples"><h2>Start with a question</h2></div>
   <div class="statement">${WAVES}
     <h1>Every shipment, delay and SLA in one conversation</h1>
-    <p>Live tracking, delay analysis and company policy for shipments across Serbia. Ask in plain language, and operators can open incidents after a confirmation.</p>
+    <p>Live tracking, delay analysis and company policy for shipments across Serbia. Ask in plain language and every answer shows where it came from.</p>
     <div class="facts"><span>Live shipment data</span><span>Delay rules and SLAs</span><span>Knowledge base with sources</span></div>
   </div>
 </section>`;
 
 const $ = (id) => document.getElementById(id);
-const chat = $("chat"), input = $("input"), sendBtn = $("send"), roleSel = $("role");
+// The browser UI always uses the read-only viewer role (no role picker).
+const ROLE = "viewer";
+const chat = $("chat"), input = $("input"), sendBtn = $("send");
 let conversationId = null;
 let busy = false;
 
@@ -299,7 +284,7 @@ async function send(message, confirm = null) {
   try {
     const res = await fetch("/chat/stream", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-User-Role": roleSel.value },
+      headers: { "Content-Type": "application/json", "X-User-Role": ROLE },
       body: JSON.stringify({ conversation_id: conversationId, message, confirm }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -360,20 +345,10 @@ function resetChat() {
   renderExamples();
 }
 
-async function checkHealth() {
-  try {
-    const h = await (await fetch("/health")).json();
-    const fmt = (k, v) => `<b class="${v === "ok" ? "ok" : "bad"}" title="${k}: ${escapeHtml(String(v))}">${k}</b>`;
-    $("health").innerHTML = fmt("APIs", h.checks.mock_api) + fmt("Knowledge base", h.checks.knowledge_base);
-  } catch { $("health").textContent = "service unavailable"; }
-}
-
 $("composer").addEventListener("submit", (e) => { e.preventDefault(); const m = input.value; input.value = ""; send(m); });
 input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); } });
 $("new-chat").addEventListener("click", resetChat);
-roleSel.addEventListener("change", resetChat);
 resetChat();
-checkHealth();
 </script>
 </body>
 </html>
