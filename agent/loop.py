@@ -15,7 +15,13 @@ from agent.clients.mock_api import MockApiClient
 from agent.config import Settings
 from agent.formatting import fmt_dt
 from agent.llm import LLMClient, LLMResponse, LLMUnavailableError
-from agent.memory import Conversation, ConversationStore, Turn
+from agent.memory import (
+    Conversation,
+    ConversationStore,
+    ConversationStoreError,
+    InMemoryConversationStore,
+    Turn,
+)
 from agent.observability import Tracer
 from agent.tools.registry import KnowledgeRetriever, Role, ToolContext, ToolOutcome, ToolRegistry
 
@@ -121,10 +127,16 @@ class Agent:
         self.settings = settings
         self.api = api
         self.retriever = retriever
-        self.conversations = conversations or ConversationStore()
+        self.conversations: ConversationStore = conversations or InMemoryConversationStore()
         self.tracer = tracer or Tracer(None)
         self.system_prompt = system_prompt or load_system_prompt()
         self.now = now or (lambda: datetime.now(UTC))
+
+    async def aclose(self) -> None:
+        await self.api.aclose()
+        close = getattr(self.conversations, "aclose", None)
+        if close is not None:
+            await close()
 
     def _context_block(self, role: Role, confirmation: str | None, conv: Conversation) -> str:
         lines = [
@@ -151,11 +163,17 @@ class Agent:
         confirm: bool | None = None,
         on_event: EventCallback | None = None,
     ) -> AgentResult:
-        conv = self.conversations.get_or_create(conversation_id)
+        conv = await self.conversations.get_or_create(conversation_id)  # may raise ConversationStoreError
         cid = conv.conversation_id
         structlog.contextvars.bind_contextvars(conversation_id=cid)
         try:
-            return await self._run(conv, message, role, confirm, on_event)
+            result = await self._run(conv, message, role, confirm, on_event)
+            try:
+                await self.conversations.save(conv)
+            except ConversationStoreError as exc:
+                # The answer is still valid; only follow-up context (and any pending proposal) is lost.
+                log.error("conversation_save_failed", error=str(exc))
+            return result
         finally:
             structlog.contextvars.unbind_contextvars("conversation_id")
 

@@ -3,18 +3,22 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import binascii
 import json
+import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, Header, HTTPException, Request
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi import FastAPI, Header, HTTPException, Request, Response
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from agent.config import get_settings
 from agent.loop import Agent, AgentResult
+from agent.memory import ConversationStoreError
 from agent.observability import configure_logging
 from agent.tools.registry import ROLES, Role
 
@@ -61,31 +65,79 @@ def parse_role(value: str | None) -> Role:
     return "operator" if role == "operator" else "viewer"
 
 
-def create_app(agent: Agent | None = None) -> FastAPI:
+AUTH_EXEMPT_PATHS = frozenset({"/health"})
+
+
+def password_matches(authorization: str | None, password: str) -> bool:
+    """HTTP Basic check: any user name, the configured password (constant-time comparison)."""
+    scheme, _, encoded = (authorization or "").partition(" ")
+    if scheme.lower() != "basic" or not encoded:
+        return False
+    try:
+        decoded = base64.b64decode(encoded.strip(), validate=True).decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError):
+        return False
+    _, sep, given = decoded.partition(":")
+    return bool(sep) and secrets.compare_digest(given.encode("utf-8"), password.encode("utf-8"))
+
+
+def create_app(agent: Agent | None = None, app_password: str | None = None) -> FastAPI:
+    build_lock = asyncio.Lock()
+
+    async def ensure_agent(app: FastAPI) -> Agent:
+        # Built lazily as well as at startup: serverless runtimes may skip the ASGI lifespan.
+        if app.state.agent is None:
+            async with build_lock:
+                if app.state.agent is None:
+                    from agent.service import build_agent
+
+                    settings = get_settings()
+                    configure_logging(settings.log_level)
+                    app.state.agent = build_agent(settings)
+        current: Agent = app.state.agent
+        return current
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        if app.state.agent is None:
-            from agent.service import build_agent
-
-            settings = get_settings()
-            configure_logging(settings.log_level)
-            app.state.agent = build_agent(settings)
+        await ensure_agent(app)
         yield
-        await app.state.agent.api.aclose()
+        await app.state.agent.aclose()
 
     app = FastAPI(title="Logix Freight - Logistics Operations Agent", version="1.0.0", lifespan=lifespan)
     app.state.agent = agent
 
-    def get_agent(request: Request) -> Agent:
-        current: Agent = request.app.state.agent
-        return current
+    if app_password:
+        password = app_password
+
+        @app.middleware("http")
+        async def require_password(request: Request, call_next: Any) -> Response:
+            if request.url.path in AUTH_EXEMPT_PATHS or password_matches(
+                request.headers.get("authorization"), password
+            ):
+                response: Response = await call_next(request)
+                return response
+            return JSONResponse(
+                status_code=401,
+                content={"detail": "Authentication required"},
+                headers={"WWW-Authenticate": 'Basic realm="Logix agent", charset="UTF-8"'},
+            )
+
+    @app.exception_handler(ConversationStoreError)
+    async def _store_unavailable(_: Request, exc: ConversationStoreError) -> JSONResponse:
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "Conversation storage is temporarily unavailable. Please try again."},
+        )
+
+    async def get_agent(request: Request) -> Agent:
+        return await ensure_agent(request.app)
 
     @app.post("/chat", response_model=ChatResponse)
     async def chat(
         body: ChatRequest, request: Request, x_user_role: str | None = Header(default=None)
     ) -> ChatResponse:
         role = parse_role(x_user_role)
-        result = await get_agent(request).run(
+        result = await (await get_agent(request)).run(
             body.message, body.conversation_id, role=role, confirm=body.confirm
         )
         return to_response(result)
@@ -95,7 +147,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
         body: ChatRequest, request: Request, x_user_role: str | None = Header(default=None)
     ) -> StreamingResponse:
         role = parse_role(x_user_role)
-        agent_ = get_agent(request)
+        agent_ = await get_agent(request)
         queue: asyncio.Queue[tuple[str, dict[str, Any]] | None] = asyncio.Queue()
 
         async def on_event(kind: str, data: dict[str, Any]) -> None:
@@ -127,7 +179,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
 
     @app.get("/conversations/{conversation_id}")
     async def conversation(conversation_id: str, request: Request) -> dict[str, Any]:
-        conv = get_agent(request).conversations.get(conversation_id)
+        conv = await (await get_agent(request)).conversations.get(conversation_id)
         if conv is None:
             raise HTTPException(status_code=404, detail="Conversation not found")
         return {
@@ -147,7 +199,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
 
     @app.get("/health")
     async def health(request: Request) -> dict[str, Any]:
-        agent_ = get_agent(request)
+        agent_ = await get_agent(request)
         api = await agent_.api.get("/health")
         kb_chunks = None
         if agent_.retriever is not None:
@@ -161,6 +213,7 @@ def create_app(agent: Agent | None = None) -> FastAPI:
             "status": "ok" if all(v == "ok" for v in checks.values()) else "degraded",
             "checks": checks,
             "kb_chunks": kb_chunks,
+            "conversation_store": agent_.conversations.backend,
         }
 
     @app.get("/", include_in_schema=False)
@@ -172,4 +225,4 @@ def create_app(agent: Agent | None = None) -> FastAPI:
     return app
 
 
-app = create_app()
+app = create_app(app_password=get_settings().app_password)

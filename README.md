@@ -83,6 +83,8 @@ Without GNU make (e.g. Windows), run the commands behind each target directly:
 
 Advanced: `LLM_EFFORT` (`medium`), `LLM_REFUSAL_FALLBACK` (`true`), `LLM_MAX_TOKENS` (`16000`), `RAG_MIN_SCORE` (`0.3`).
 
+Serverless only (set by the Vercel build, see [Deploy to Vercel](#deploy-to-vercel)): `RAG_BACKEND` (`chroma` | `static`), `MOCK_API_INPROCESS`, `APP_PASSWORD`, `KV_REST_API_URL` / `KV_REST_API_TOKEN` (Upstash Redis REST, also accepted as `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`).
+
 ## Demo data
 
 The seed is relative to service startup, so dates are always current. All known IDs per category are in [data/seed/README.md](data/seed/README.md). The main ones:
@@ -112,6 +114,37 @@ Seed mix: 25 on time, 10 delivered, 8 late, 5 stuck (no scan > 48h), 5 exception
 - Which hubs are congested right now and which shipments does that affect?
 - What's the policy for damaged shipments?
 - Open an incident for LG10000017 *(operator role; confirm with "yes" or the Confirm button)*
+
+## Deploy to Vercel
+
+The same agent runs as one Vercel Python function. A serverless function cannot hold PyTorch (over the
+500 MB bundle limit), a second service or in-process state between requests, so the deployment changes
+only these parts:
+
+| Local / Docker | Vercel |
+|---|---|
+| Chroma + sentence-transformers (PyTorch) | Static index: chunk JSON + precomputed embeddings, queries embedded with the ONNX export of the same `all-MiniLM-L6-v2` (onnxruntime). Same vectors (cosine 0.9999999), same rankings; `tests/integration/test_retrieval_quality.py` runs every retrieval test on both backends and checks that they agree. |
+| Mock APIs on :8001 | Mock APIs inside the function (`httpx.ASGITransport`), seed offsets anchored to the start of the current UTC hour so all instances serve the same data. |
+| Conversations in memory | Conversations in Upstash Redis (REST), 24 h TTL, so a confirmation ("yes") can land on any instance. Without Redis credentials the function falls back to memory. |
+| Open | HTTP Basic password (`APP_PASSWORD`, any user name) on every endpoint except `/health`. |
+
+Steps (Vercel CLI, logged in with `vercel login`):
+
+```bash
+make build-vercel                      # or: uv run python scripts/build_vercel.py  -> build/vercel
+cd build/vercel
+vercel link --project logistics-agent  # first time only
+vercel env add ANTHROPIC_API_KEY production --sensitive
+vercel env add APP_PASSWORD production --sensitive
+vercel integration add upstash         # optional but recommended: Redis for conversations
+vercel deploy --prod
+```
+
+The build folder contains only the runtime packages (`requirements.txt`, about 160 MB installed), the
+code, the seed data, the static index and the ONNX model (90 MB). Environment variable changes take
+effect on the next deployment. Limitations: incidents created through the mock API live in the memory
+of one instance; traces go to `/tmp` and are lost when an instance stops (the JSON logs are in the
+Vercel function logs).
 
 ## Agent API (:8000)
 
@@ -174,7 +207,7 @@ Seed mix: 25 on time, 10 delivered, 8 late, 5 stuck (no scan > 48h), 5 exception
    ---
    ```
 2. Structure it with `##` / `###` headings; each section becomes a chunk (long sections are split with overlap).
-3. Run `make ingest` (idempotent - it rebuilds the collection) and restart the agent.
+3. Run `make ingest` (idempotent - it rebuilds the collection) and restart the agent. For the Vercel deployment, rebuild (`make build-vercel`) and redeploy.
 4. Add a question -> `doc_id` pair to `tests/integration/test_retrieval_quality.py`.
 
 See [DECISIONS.md](DECISIONS.md) for every assumption made during implementation.

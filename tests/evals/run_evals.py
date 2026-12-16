@@ -240,7 +240,7 @@ async def run_case(
             results.append(res)
             if i == 0:
                 pending_after_first = res.pending_confirmation is not None
-        conv = agent.conversations.get(cid or "")
+        conv = await agent.conversations.get(cid or "")
         messages = conv.messages if conv else []
     finally:
         await api.aclose()

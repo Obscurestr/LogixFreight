@@ -33,6 +33,7 @@ class Tracer:
     def __init__(self, traces_dir: Path | None) -> None:
         self.traces_dir = traces_dir
         self._lock = threading.Lock()
+        self._write_failed = False
 
     def path(self, conversation_id: str) -> Path | None:
         return self.traces_dir / f"{conversation_id}.jsonl" if self.traces_dir else None
@@ -49,6 +50,11 @@ class Tracer:
         }
         line = json.dumps(row, default=str, ensure_ascii=False)
         with self._lock:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("a", encoding="utf-8") as fh:
-                fh.write(line + "\n")
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                with path.open("a", encoding="utf-8") as fh:
+                    fh.write(line + "\n")
+            except OSError as exc:  # e.g. a read-only filesystem: tracing must never break a request
+                if not self._write_failed:
+                    self._write_failed = True
+                    structlog.get_logger(__name__).warning("trace_write_failed", error=str(exc))

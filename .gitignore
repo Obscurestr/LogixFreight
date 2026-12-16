@@ -9,3 +9,6 @@ __pycache__/
 htmlcov/
 data/chroma/
 data/traces/
+build/
+data/models/
+data/kb_index/

@@ -8,3 +8,6 @@
 data/chroma/
 data/traces/
 data/evals/
+build/
+data/models/
+data/kb_index/

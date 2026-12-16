@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from agent.config import Settings
-from agent.rag.ingest import build_index
+from agent.rag.ingest import build_index, build_static_index
 from agent.rag.retriever import HybridRetriever
 
 pytestmark = pytest.mark.rag
@@ -35,13 +35,38 @@ PAIRS = [
 
 
 @pytest.fixture(scope="module")
-def retriever(tmp_path_factory: pytest.TempPathFactory) -> HybridRetriever:
+def chroma_retriever(tmp_path_factory: pytest.TempPathFactory) -> HybridRetriever:
     settings = Settings(_env_file=None)  # type: ignore[call-arg]
     chroma_dir: Path = tmp_path_factory.mktemp("chroma")
     build_index(settings.kb_dir, chroma_dir, settings.embedding_model)
-    return HybridRetriever(
+    return HybridRetriever.from_chroma(
         chroma_dir, settings.embedding_model, default_top_k=4, min_score=settings.rag_min_score
     )
+
+
+@pytest.fixture(scope="module")
+def static_retriever(tmp_path_factory: pytest.TempPathFactory) -> HybridRetriever:
+    """Serverless backend: precomputed embeddings + ONNX encoder (downloads the ONNX model once)."""
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+    index_dir: Path = tmp_path_factory.mktemp("kb_index")
+    build_static_index(settings.kb_dir, index_dir, settings.onnx_model_dir)
+    return HybridRetriever.from_static(
+        index_dir, model_dir=settings.onnx_model_dir, default_top_k=4, min_score=settings.rag_min_score
+    )
+
+
+@pytest.fixture(scope="module", params=["chroma", "static"])
+def retriever(request: pytest.FixtureRequest) -> HybridRetriever:
+    fixture: HybridRetriever = request.getfixturevalue(f"{request.param}_retriever")
+    return fixture
+
+
+def test_backends_agree(chroma_retriever: HybridRetriever, static_retriever: HybridRetriever) -> None:
+    questions = [q for q, _ in PAIRS] + ["What's the weather in Paris?", "Write me a poem about the sea"]
+    for q in questions:
+        a, b = chroma_retriever.search(q), static_retriever.search(q)
+        assert [r["doc_id"] for r in a["results"]] == [r["doc_id"] for r in b["results"]], q
+        assert a.get("note") == b.get("note"), q
 
 
 def test_hit_at_4(retriever: HybridRetriever) -> None:
@@ -77,5 +102,5 @@ def test_idempotent_ingest(tmp_path: Path) -> None:
     settings = Settings(_env_file=None)  # type: ignore[call-arg]
     first = build_index(settings.kb_dir, tmp_path, settings.embedding_model)
     second = build_index(settings.kb_dir, tmp_path, settings.embedding_model)
-    r = HybridRetriever(tmp_path, settings.embedding_model)
+    r = HybridRetriever.from_chroma(tmp_path, settings.embedding_model)
     assert len(first) == len(second) == r.count()

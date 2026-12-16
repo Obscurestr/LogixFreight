@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import contextlib
 from pathlib import Path
 from typing import Any
@@ -42,11 +43,34 @@ def build_index(kb_dir: Path, chroma_dir: Path, model_name: str) -> list[Chunk]:
     return chunks
 
 
+def build_static_index(kb_dir: Path, out_dir: Path, model_dir: Path) -> list[Chunk]:
+    """Static index for the serverless deployment: chunk JSON + embeddings from the ONNX encoder."""
+    from agent.rag.encoder import OnnxSentenceEncoder, download_model
+    from agent.rag.retriever import export_static_index
+
+    chunks = load_kb(kb_dir)
+    if not chunks:
+        raise RuntimeError(f"No knowledge-base documents found in {kb_dir}")
+    encoder = OnnxSentenceEncoder(download_model(model_dir))
+    export_static_index(chunks, encoder.encode([embedding_text(c) for c in chunks]), out_dir)
+    return chunks
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--static", action="store_true", help="build the static index (RAG_STATIC_DIR) instead of Chroma"
+    )
+    args = parser.parse_args()
     settings = get_settings()
-    chunks = build_index(settings.kb_dir, settings.chroma_dir, settings.embedding_model)
+    if args.static:
+        chunks = build_static_index(settings.kb_dir, settings.rag_static_dir, settings.onnx_model_dir)
+        target = settings.rag_static_dir
+    else:
+        chunks = build_index(settings.kb_dir, settings.chroma_dir, settings.embedding_model)
+        target = settings.chroma_dir
     docs = sorted({c.metadata["doc_id"] for c in chunks})
-    print(f"Indexed {len(chunks)} chunks from {len(docs)} documents into {settings.chroma_dir}")
+    print(f"Indexed {len(chunks)} chunks from {len(docs)} documents into {target}")
 
 
 if __name__ == "__main__":
