@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logix Freight - Operations Assistant</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #ffffff; --ink: #1d2433; --muted: #667085; --line: #e3e6ec;
+    --accent: #1f5eff; --accent-ink: #ffffff; --user: #e8efff; --warn: #fff6e5; --warn-line: #f0c36d;
+    --ok: #12805c; --bad: #c0362c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0; }
+  header h1 span { color: var(--muted); font-weight: 400; }
+  .controls { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  select, button { font: inherit; }
+  select { padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .health { font-size: 12px; color: var(--muted); }
+  .health b.ok { color: var(--ok); } .health b.bad { color: var(--bad); }
+  main { max-width: 900px; margin: 0 auto; padding: 20px 16px 140px; }
+  .empty { text-align: center; margin-top: 8vh; color: var(--muted); }
+  .empty h2 { color: var(--ink); font-size: 20px; margin-bottom: 4px; }
+  .examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+  .examples button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 14px; cursor: pointer; color: var(--ink); }
+  .examples button:hover { border-color: var(--accent); color: var(--accent); }
+  .msg { margin: 14px 0; display: flex; }
+  .msg.user { justify-content: flex-end; }
+  .bubble { max-width: 85%; padding: 10px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); overflow-wrap: anywhere; }
+  .msg.user .bubble { background: var(--user); border-color: #cfdcff; white-space: pre-wrap; }
+  .bubble p { margin: 0 0 8px; } .bubble p:last-child { margin-bottom: 0; }
+  .bubble ul, .bubble ol { margin: 4px 0 8px; padding-left: 22px; }
+  .bubble table { border-collapse: collapse; margin: 6px 0 10px; font-size: 14px; }
+  .bubble th, .bubble td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+  .bubble code { background: #f1f3f7; padding: 1px 4px; border-radius: 4px; font-size: 13px; }
+  .bubble h3, .bubble h4 { margin: 10px 0 4px; font-size: 15px; }
+  .typing { color: var(--muted); font-style: italic; }
+  details.trace { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; font-size: 13px; color: var(--muted); }
+  details.trace summary { cursor: pointer; user-select: none; }
+  .trace ul { list-style: none; padding-left: 0; margin: 6px 0; }
+  .trace li { padding: 2px 0; }
+  .trace .tool { font-family: ui-monospace, Consolas, monospace; color: var(--ink); }
+  .trace .ok { color: var(--ok); } .trace .err { color: var(--bad); }
+  .confirm { margin-top: 10px; padding: 10px 12px; background: var(--warn); border: 1px solid var(--warn-line); border-radius: 8px; font-size: 14px; }
+  .confirm dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 6px 0 10px; }
+  .confirm dt { color: var(--muted); }
+  .confirm dd { margin: 0; }
+  .confirm .actions { display: flex; gap: 8px; }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  form.composer { position: fixed; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, var(--bg) 30%); padding: 24px 16px 18px; }
+  .composer .row { max-width: 900px; margin: 0 auto; display: flex; gap: 8px; }
+  .composer textarea { flex: 1; resize: none; height: 52px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: #fff; }
+  .composer textarea:focus { outline: 2px solid #c9d7ff; border-color: var(--accent); }
+  .composer button { min-width: 88px; }
+  .hint { max-width: 900px; margin: 6px auto 0; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Logix Freight <span>· Operations Assistant</span></h1>
+  <div class="controls">
+    <span class="health" id="health">checking services…</span>
+    <label for="role">Role</label>
+    <select id="role">
+      <option value="viewer">viewer</option>
+      <option value="operator">operator</option>
+    </select>
+    <button class="btn" id="new-chat" type="button">New chat</button>
+  </div>
+</header>
+
+<main id="chat">
+  <section class="empty" id="empty">
+    <h2>How can I help with operations today?</h2>
+    <div>Ask about shipments, delays, carriers, hubs or company policy.</div>
+    <div class="examples" id="examples"></div>
+  </section>
+</main>
+
+<form class="composer" id="composer">
+  <div class="row">
+    <textarea id="input" placeholder="Ask about a shipment, e.g. Where is LG10000042?" autocomplete="off"></textarea>
+    <button class="btn primary" id="send" type="submit">Send</button>
+  </div>
+  <div class="hint">Enter to send · Shift+Enter for a new line · Answers are grounded in live tool results and the knowledge base.</div>
+</form>
+
+<script>
+const EXAMPLES = [
+  "Where is shipment LG10000042?",
+  "Is LG10000017 delayed, and why?",
+  "Which shipments to Nis are currently late?",
+  "What is the SLA for EXPRESS within the region?",
+  "Are there any carrier issues today?",
+  "Which hubs are congested right now and which shipments does that affect?",
+  "What's the status of order ORD-000123?",
+  "What's the policy for damaged shipments?",
+];
+
+const $ = (id) => document.getElementById(id);
+const chat = $("chat"), input = $("input"), sendBtn = $("send"), roleSel = $("role");
+let conversationId = null;
+let busy = false;
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function inline(s) {
+  return s
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+}
+
+// Minimal, safe Markdown: the text is HTML-escaped first, then a few constructs are rendered.
+function renderMarkdown(md) {
+  const lines = escapeHtml(md).split(/\r?\n/);
+  let html = "", list = null, table = [];
+  const flushList = () => { if (list) { html += `</${list}>`; list = null; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter((r) => !/^\|?\s*:?-{2,}/.test(r));
+    html += "<table>" + rows.map((r, i) => {
+      const cells = r.replace(/^\||\|$/g, "").split("|").map((c) => inline(c.trim()));
+      const tag = i === 0 ? "th" : "td";
+      return "<tr>" + cells.map((c) => `<${tag}>${c}</${tag}>`).join("") + "</tr>";
+    }).join("") + "</table>";
+    table = [];
+  };
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    if (/^\s*\|.*\|\s*$/.test(line)) { flushList(); table.push(line.trim()); continue; }
+    flushTable();
+    let m;
+    if ((m = line.match(/^\s*[-*]\s+(.*)$/))) {
+      if (list !== "ul") { flushList(); html += "<ul>"; list = "ul"; }
+      html += `<li>${inline(m[1])}</li>`;
+    } else if ((m = line.match(/^\s*\d+[.)]\s+(.*)$/))) {
+      if (list !== "ol") { flushList(); html += "<ol>"; list = "ol"; }
+      html += `<li>${inline(m[1])}</li>`;
+    } else if ((m = line.match(/^(#{1,4})\s+(.*)$/))) {
+      flushList(); html += `<h4>${inline(m[2])}</h4>`;
+    } else if (line.trim() === "") {
+      flushList();
+    } else {
+      flushList(); html += `<p>${inline(line)}</p>`;
+    }
+  }
+  flushList(); flushTable();
+  return html;
+}
+
+function addMessage(role, html) {
+  $("empty")?.remove();
+  const wrap = document.createElement("div");
+  wrap.className = `msg ${role}`;
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.innerHTML = html;
+  wrap.appendChild(bubble);
+  chat.appendChild(wrap);
+  window.scrollTo(0, document.body.scrollHeight);
+  return bubble;
+}
+
+function traceHtml(toolCalls, sources) {
+  if (!toolCalls.length && !sources.length) return "";
+  const calls = toolCalls.map((c) => {
+    const args = Object.entries(c.input || {}).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(", ");
+    const status = c.ok ? '<span class="ok">ok</span>' : '<span class="err">error</span>';
+    return `<li><span class="tool">${escapeHtml(c.name)}(${escapeHtml(args)})</span> · ${status} · ${c.duration_ms} ms</li>`;
+  }).join("");
+  const kb = sources.filter((s) => s.type === "kb")
+    .map((s) => `<li>📄 ${escapeHtml(s.title)} <span class="tool">(${escapeHtml(s.source)})</span> - ${escapeHtml(s.section)}</li>`)
+    .join("");
+  return `<details class="trace"><summary>What the agent did (${toolCalls.length} tool call${toolCalls.length === 1 ? "" : "s"}${kb ? ", knowledge base" : ""})</summary>
+    ${calls ? `<div>Tool calls</div><ul>${calls}</ul>` : ""}
+    ${kb ? `<div>Knowledge-base sources</div><ul>${kb}</ul>` : ""}</details>`;
+}
+
+function confirmHtml(p) {
+  const rows = ["tracking_id", "severity", "reason", "summary"]
+    .filter((k) => p[k]).map((k) => `<dt>${k.replace("_", " ")}</dt><dd>${escapeHtml(String(p[k]))}</dd>`).join("");
+  return `<div class="confirm"><strong>Confirm incident?</strong><dl>${rows}</dl>
+    <div class="actions"><button class="btn primary" data-confirm="yes" type="button">Confirm</button>
+    <button class="btn" data-confirm="no" type="button">Cancel</button></div></div>`;
+}
+
+async function send(message, confirm = null) {
+  if (busy || !message.trim()) return;
+  busy = true; sendBtn.disabled = true;
+  document.querySelectorAll("[data-confirm]").forEach((b) => (b.disabled = true));
+  addMessage("user", escapeHtml(message));
+  const bubble = addMessage("assistant", '<span class="typing">Thinking…</span>');
+  let streamed = "", started = [];
+  try {
+    const res = await fetch("/chat/stream", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-User-Role": roleSel.value },
+      body: JSON.stringify({ conversation_id: conversationId, message, confirm }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let idx;
+      while ((idx = buffer.indexOf("\n\n")) >= 0) {
+        const block = buffer.slice(0, idx); buffer = buffer.slice(idx + 2);
+        const event = (block.match(/^event: (.*)$/m) || [])[1];
+        const data = JSON.parse((block.match(/^data: (.*)$/m) || [])[1] || "{}");
+        if (event === "tool_call_started") {
+          started.push(data.name);
+          bubble.innerHTML = `<span class="typing">Calling ${escapeHtml(started.join(", "))}…</span>`;
+        } else if (event === "text") {
+          streamed += data.delta;
+          bubble.innerHTML = renderMarkdown(streamed);
+        } else if (event === "done") {
+          conversationId = data.conversation_id;
+          bubble.innerHTML = renderMarkdown(data.answer) + traceHtml(data.tool_calls, data.sources)
+            + (data.pending_confirmation ? confirmHtml(data.pending_confirmation) : "");
+          bubble.querySelectorAll("[data-confirm]").forEach((b) => b.addEventListener("click", () => {
+            const yes = b.dataset.confirm === "yes";
+            send(yes ? "Confirm" : "Cancel", yes);
+          }));
+        } else if (event === "error") {
+          bubble.innerHTML = `<p>${escapeHtml(data.message)}</p>`;
+        }
+      }
+      window.scrollTo(0, document.body.scrollHeight);
+    }
+  } catch (err) {
+    bubble.innerHTML = "<p>Sorry - the assistant could not be reached. Please try again.</p>";
+  } finally {
+    busy = false; sendBtn.disabled = false; input.focus();
+  }
+}
+
+function resetChat() {
+  conversationId = null;
+  chat.innerHTML = `<section class="empty" id="empty"><h2>How can I help with operations today?</h2>
+    <div>Ask about shipments, delays, carriers, hubs or company policy.</div><div class="examples" id="examples"></div></section>`;
+  renderExamples();
+}
+
+function renderExamples() {
+  const box = $("examples");
+  EXAMPLES.forEach((q) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = q;
+    b.addEventListener("click", () => send(q));
+    box.appendChild(b);
+  });
+}
+
+async function checkHealth() {
+  try {
+    const h = await (await fetch("/health")).json();
+    const fmt = (k, v) => `${k} <b class="${v === "ok" ? "ok" : "bad"}">${v === "ok" ? "●" : "○"}</b>`;
+    $("health").innerHTML = `${fmt("APIs", h.checks.mock_api)} ${fmt("KB", h.checks.knowledge_base)}`;
+  } catch { $("health").textContent = "service unavailable"; }
+}
+
+$("composer").addEventListener("submit", (e) => { e.preventDefault(); const m = input.value; input.value = ""; send(m); });
+input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); } });
+$("new-chat").addEventListener("click", resetChat);
+roleSel.addEventListener("change", resetChat);
+renderExamples();
+checkHealth();
+</script>
+</body>
+</html>

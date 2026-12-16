@@ -133,3 +133,14 @@ async def test_connection_error_becomes_llm_unavailable() -> None:
     )
     with pytest.raises(LLMUnavailableError):
         await llm.complete(system="s", messages=[{"role": "user", "content": "hi"}], tools=[])
+
+
+async def test_missing_credentials_become_llm_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
+    for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("ANTHROPIC_CONFIG_DIR", "/nonexistent-dir")
+    rec = Recorder(text=STREAM)
+    llm = AnthropicLLM(model="m", http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(rec.handler)))
+    with pytest.raises(LLMUnavailableError, match="credentials"):
+        await llm.complete(system="s", messages=[{"role": "user", "content": "hi"}], tools=[])
+    assert rec.requests == []

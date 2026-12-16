@@ -219,6 +219,11 @@ class Agent:
                 self.tracer.record(cid, "llm_error", step=step, error=str(exc))
                 answer, stop = LLM_UNAVAILABLE_ANSWER, "llm_unavailable"
                 break
+            except Exception as exc:  # never surface internals to the user
+                log.exception("llm_call_failed", step=step, error=str(exc))
+                self.tracer.record(cid, "llm_error", step=step, error=repr(exc))
+                answer, stop = LLM_UNAVAILABLE_ANSWER, "llm_unavailable"
+                break
 
             usage["input_tokens"] += response.input_tokens
             usage["output_tokens"] += response.output_tokens

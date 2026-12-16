@@ -225,6 +225,17 @@ async def test_llm_unavailable_gives_friendly_answer(make_agent: AgentFactory) -
     assert result.stop == "llm_unavailable" and "temporarily unavailable" in result.answer
 
 
+async def test_unexpected_llm_error_is_contained(make_agent: AgentFactory) -> None:
+    class Buggy(ScriptedLLM):
+        async def complete(self, **_: Any) -> LLMResponse:
+            raise RuntimeError("internal detail")
+
+    agent = make_agent()
+    agent.llm = Buggy([])
+    result = await agent.run("hi")
+    assert result.stop == "llm_unavailable" and "internal detail" not in result.answer
+
+
 async def test_refusal_and_empty_answer(make_agent: AgentFactory) -> None:
     agent = make_agent(
         LLMResponse(content=[], stop_reason="refusal"), LLMResponse(content=[], stop_reason="end_turn")
@@ -396,3 +407,11 @@ async def test_health(api_client: Callable[..., httpx.AsyncClient]) -> None:
     async with api_client() as client:
         body = (await client.get("/health")).json()
     assert body["status"] == "degraded" and body["checks"]["knowledge_base"] == "unavailable"
+
+
+async def test_index_serves_web_ui(api_client: Callable[..., httpx.AsyncClient]) -> None:
+    async with api_client() as client:
+        r = await client.get("/")
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+    for marker in ("What the agent did", "data-confirm", 'id="role"', "/chat/stream"):
+        assert marker in r.text

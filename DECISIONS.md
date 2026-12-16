@@ -75,3 +75,10 @@ Assumptions made where the spec was silent or ambiguous. Grouped by phase.
 - **Graceful failures.** LLM connection/API errors produce a fixed "temporarily unavailable" answer; a missing Chroma index only disables `search_knowledge_base` (the tool is then not offered) and `/health` reports `degraded`.
 - **CLI** runs the agent in-process (`python -m agent.cli --role operator`); it only needs the mock APIs running.
 - **Tests without network.** The Anthropic SDK (2.x) uses `httpx2`, which `respx` does not patch, so `AnthropicLLM` accepts an injected `http_client`. Its tests use an `httpx2.MockTransport` that replays a recorded SSE stream. All other loop tests use `ScriptedLLM`.
+
+## Phase 6 - Web UI and observability
+
+- **UI** is one static page with no build step and no external assets. It talks to `/chat/stream` with `fetch` + `ReadableStream`, because `EventSource` cannot POST. Markdown is rendered by a minimal renderer that HTML-escapes the text first, so model output cannot inject markup. Changing the role or clicking "New chat" starts a new conversation.
+- **Confirm/Cancel** buttons send `confirm: true/false` along with a short message, so the conversation history shows the decision.
+- **Logs** are JSON lines on stdout (`conversation_id`, `step`, `tool_name`, `latency_ms`, `input_tokens`, `output_tokens`). **Traces** (`data/traces/{conversation_id}.jsonl`) record the user message, every LLM response (content, stop reason, tokens), every tool call (input, output, latency, ok) and the final answer.
+- **Manual smoke test status.** Verified live: both services start, `/health` reports the API and KB (89 chunks), the UI is served, SSE streaming and role validation work, and traces and logs are written. Without Anthropic credentials every chat answer is the fixed "temporarily unavailable" message. This path is tested and returns no 500. The scenario walk-through in the UI with real answers needs credentials.

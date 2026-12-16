@@ -112,6 +112,17 @@ class AnthropicLLM:
             raise LLMUnavailableError("connection") from exc
         except anthropic.APIStatusError as exc:
             raise LLMUnavailableError(f"status {exc.status_code}") from exc
+        except anthropic.CredentialsError as exc:
+            raise LLMUnavailableError(
+                "no credentials: set ANTHROPIC_API_KEY or run `ant auth login`"
+            ) from exc
+        except TypeError as exc:
+            # The SDK raises TypeError when no credentials can be resolved.
+            if "authentication" in str(exc).lower():
+                raise LLMUnavailableError(
+                    "no credentials: set ANTHROPIC_API_KEY or run `ant auth login`"
+                ) from exc
+            raise
         usage = final.usage
         return LLMResponse(
             content=[block.to_dict() for block in final.content],
