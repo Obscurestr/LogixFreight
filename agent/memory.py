@@ -49,22 +49,27 @@ class Conversation:
     turns: list[Turn] = field(default_factory=list)
     pending_confirmation: PendingConfirmation | None = None
 
-    def begin_user_turn(self, message: str, confirm: bool | None = None) -> None:
-        """Resolve a pending confirmation: it only survives into the very next user message.
+    def begin_user_turn(self, message: str, confirm: bool | None = None) -> str | None:
+        """Record a user message and resolve a pending confirmation.
 
-        `confirm=True/False` comes from the UI buttons; otherwise the message text decides.
+        A pending action only survives into the very next user message: `confirm=True/False` comes
+        from the UI buttons, otherwise the message text decides. Returns "confirmed", "declined" or None.
         """
+        status: str | None = None
         pending = self.pending_confirmation
         if pending is not None and not pending.confirmed:
             accepted = confirm if confirm is not None else is_affirmative(message)
             if accepted:
                 pending.confirmed = True
+                status = "confirmed"
             else:
                 self.pending_confirmation = None
+                status = "declined"
         elif pending is not None:
             # Confirmed earlier but never executed - it does not carry over another turn.
             self.pending_confirmation = None
         self.turns.append(Turn(role="user", text=message))
+        return status
 
 
 class ConversationStore:

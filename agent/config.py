@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     anthropic_api_key: str | None = None
     llm_model: str = "claude-sonnet-5-5"
     llm_max_tokens: int = 16000
+    llm_effort: str = "medium"
+    llm_refusal_fallback: bool = True
     mock_api_base_url: str = "http://localhost:8001"
     mock_latency_ms: int = 0
     mock_failure_rate: float = 0.0
