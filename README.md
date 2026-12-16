@@ -81,9 +81,11 @@ Without GNU make (e.g. Windows), run the commands behind each target directly:
 | `APP_TIMEZONE` | `Europe/Belgrade` | Timezone for all displayed dates (`Dec 16, 2026 15:30`) |
 | `LOG_LEVEL` | `INFO` | Log level |
 
-Advanced: `LLM_EFFORT` (`medium`), `LLM_REFUSAL_FALLBACK` (`true`), `LLM_MAX_TOKENS` (`16000`), `RAG_MIN_SCORE` (`0.3`).
+Advanced: `LLM_EFFORT` (`medium`), `LLM_REFUSAL_FALLBACK` (`true`), `LLM_MAX_TOKENS` (`16000`), `RAG_MIN_SCORE` (`0.3`), `CONVERSATION_TTL_S` (`86400`, conversations expire this long after their last message), `CONVERSATION_MAX_IN_MEMORY` (`1000`, older conversations are dropped beyond this).
 
-Serverless only (set by the Vercel build, see [Deploy to Vercel](#deploy-to-vercel)): `RAG_BACKEND` (`chroma` | `static`), `MOCK_API_INPROCESS`, `APP_PASSWORD`, `KV_REST_API_URL` / `KV_REST_API_TOKEN` (Upstash Redis REST, also accepted as `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`).
+`APP_PASSWORD` enables an HTTP Basic password (any user name) on every path except `/health`; it is set on the Railway deployment.
+
+Serverless only (set by the Vercel build, see [Deploy to Vercel](#deploy-to-vercel)): `RAG_BACKEND` (`chroma` | `static`), `MOCK_API_INPROCESS`, `KV_REST_API_URL` / `KV_REST_API_TOKEN` (Upstash Redis REST, also accepted as `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`).
 
 ## Demo data
 

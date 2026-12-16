@@ -79,7 +79,9 @@ def build_conversation_store(settings: Settings) -> ConversationStore:
         return RedisConversationStore(
             settings.redis_rest_url, settings.redis_rest_token, ttl_s=settings.conversation_ttl_s
         )
-    return InMemoryConversationStore()
+    return InMemoryConversationStore(
+        max_items=settings.conversation_max_in_memory, ttl_s=settings.conversation_ttl_s
+    )
 
 
 def build_agent(settings: Settings, llm: LLMClient | None = None) -> Agent:

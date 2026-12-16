@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import uuid
+from collections import OrderedDict
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Protocol
@@ -117,24 +120,58 @@ class ConversationStore(Protocol):
 
 
 class InMemoryConversationStore:
+    """Conversations in process memory, bounded so a long-running server does not grow without limit.
+
+    Entries expire `ttl_s` seconds after their last use, and beyond `max_items` the least recently
+    used conversation is dropped.
+    """
+
     backend = "memory"
 
-    def __init__(self) -> None:
-        self._items: dict[str, Conversation] = {}
+    def __init__(
+        self,
+        max_items: int = 1000,
+        ttl_s: float | None = 24 * 3600,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self.max_items = max(1, max_items)
+        self.ttl_s = ttl_s
+        self._clock = clock
+        self._items: OrderedDict[str, tuple[float, Conversation]] = OrderedDict()
+
+    def _prune(self) -> None:
+        if self.ttl_s is not None:
+            cutoff = self._clock() - self.ttl_s
+            while self._items and next(iter(self._items.values()))[0] < cutoff:
+                self._items.popitem(last=False)
+        while len(self._items) > self.max_items:
+            self._items.popitem(last=False)
+
+    def _touch(self, conversation: Conversation) -> None:
+        self._items[conversation.conversation_id] = (self._clock(), conversation)
+        self._items.move_to_end(conversation.conversation_id)
 
     async def get_or_create(self, conversation_id: str | None) -> Conversation:
+        self._prune()
         if conversation_id and conversation_id in self._items:
-            return self._items[conversation_id]
-        cid = conversation_id or new_conversation_id()
-        conv = Conversation(conversation_id=cid)
-        self._items[cid] = conv
+            conv = self._items[conversation_id][1]
+        else:
+            conv = Conversation(conversation_id=conversation_id or new_conversation_id())
+        self._touch(conv)
+        self._prune()
         return conv
 
     async def get(self, conversation_id: str) -> Conversation | None:
-        return self._items.get(conversation_id)
+        self._prune()
+        item = self._items.get(conversation_id)
+        return item[1] if item else None
 
     async def save(self, conversation: Conversation) -> None:
-        self._items[conversation.conversation_id] = conversation
+        self._touch(conversation)
+        self._prune()
+
+    def __len__(self) -> int:
+        return len(self._items)
 
 
 class RedisConversationStore:

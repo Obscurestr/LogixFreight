@@ -415,3 +415,71 @@ async def test_index_serves_web_ui(api_client: Callable[..., httpx.AsyncClient])
     assert r.status_code == 200 and "text/html" in r.headers["content-type"]
     for marker in ("What the agent did", "data-confirm", 'id="role"', "/chat/stream"):
         assert marker in r.text
+
+
+# --- Robustness (found in the full-app review) ---
+
+
+async def test_cut_off_tool_use_still_gets_a_result(make_agent: AgentFactory) -> None:
+    cut = LLMResponse(
+        content=[
+            {"type": "text", "text": "Let me check"},
+            {"type": "tool_use", "id": "toolu_cut", "name": "get_shipment", "input": {}},
+        ],
+        stop_reason="max_tokens",
+    )
+    agent = make_agent(cut, text_response("Here you go."))
+    first = await agent.run("Where is LG10000042?")
+    assert first.stop == "max_tokens" and first.tool_calls == []
+    await agent.run("Try again", first.conversation_id)
+    history = llm_of(agent).requests[1]["messages"]
+    answered = {
+        b["tool_use_id"]
+        for m in history
+        if m["role"] == "user"
+        for b in m["content"]
+        if b.get("type") == "tool_result"
+    }
+    assert "toolu_cut" in answered
+
+
+async def test_confirmed_incident_reports_the_executed_arguments(
+    make_agent: AgentFactory, store: Store
+) -> None:
+    agent = make_agent(
+        tool_response(("create_incident", INCIDENT)),
+        text_response("Confirm?"),
+        tool_response(("create_incident", {**INCIDENT, "severity": "LOW"})),  # model drifts on confirm
+        text_response("Created."),
+    )
+    first = await agent.run("Open an incident for LG10000017", role="operator")
+    second = await agent.run("yes", first.conversation_id, role="operator")
+    assert store.incidents[0].severity == "HIGH"
+    assert second.tool_calls[0]["input"]["severity"] == "HIGH"
+
+
+async def test_parallel_requests_on_one_conversation_are_serialized(make_agent: AgentFactory) -> None:
+    import asyncio
+
+    agent = make_agent(text_response("one"), text_response("two"), text_response("three"))
+    scripted = agent.llm
+    inner = scripted.complete
+
+    async def slow_complete(**kwargs: Any) -> LLMResponse:
+        await asyncio.sleep(0.05)
+        return await inner(**kwargs)
+
+    scripted.complete = slow_complete  # type: ignore[method-assign]
+    first = await agent.run("hello")
+    cid = first.conversation_id
+    await asyncio.gather(agent.run("a", cid), agent.run("b", cid))
+    conv = await agent.conversations.get(cid)
+    assert conv is not None
+    roles = [m["role"] for m in conv.messages]
+    assert roles == ["user", "assistant"] * 3
+
+
+async def test_conversation_id_length_is_limited(api_client: Callable[..., httpx.AsyncClient]) -> None:
+    async with api_client() as client:
+        r = await client.post("/chat", json={"message": "hi", "conversation_id": "x" * 65})
+    assert r.status_code == 422

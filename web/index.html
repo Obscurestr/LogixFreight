@@ -317,6 +317,7 @@ async function send(message, confirm = null) {
         const data = JSON.parse((block.match(/^data: (.*)$/m) || [])[1] || "{}");
         if (event === "tool_call_started") {
           started.push(data.name);
+          streamed = "";
           bubble.innerHTML = typing(`Calling ${escapeHtml(started.join(", "))}`);
         } else if (event === "text") {
           streamed += data.delta;

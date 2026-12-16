@@ -126,3 +126,15 @@ The user asked for a host that fits the app better than serverless and chose Rai
 - **Knowledge base.** 7 new documents (21 in total, 126 chunks), written to agree with the existing policies, the delay engine and the mock data: shipment status glossary (shipment, carrier, priority and tier values), incident management procedure, returns and failed delivery, packaging and labelling, dangerous goods and restricted items, peak season and winter operations, and public holidays and business days (Serbian holidays for 2027 with a worked counting example). 14 retrieval pairs were added (29 in total): hit@4 = 1.0 on both backends, off-topic questions still return `NO_RELEVANT_DOCUMENTS`. Real-LLM evals after the change: 17/17.
 - **Vercel deployment removed** at the user's request (project deleted together with its environment variables). The Vercel support code stays in the repository as a documented option; Railway is the live deployment.
 
+## Full-app review fixes
+
+A review of the whole app (static checks, live edge cases on Railway, code reading) found these problems, now fixed and covered by regression tests that fail on the old code:
+
+- **Cut-off tool calls broke a conversation.** If a model response stopped (`max_tokens` or refusal) after starting a `tool_use` block, the history kept a `tool_use` without a `tool_result`, and the API would reject every later request in that conversation. The loop now appends an error `tool_result` for every tool call it did not run. The history stays append-only (no earlier message is edited).
+- **Parallel requests on one conversation** (double click, two tabs) could interleave the message history. `Agent.run` now holds a per-conversation lock (weak references, so the lock table does not grow).
+- **Unbounded memory.** The in-memory conversation store kept every conversation forever, which matters on a long-running Railway service. It now expires conversations `CONVERSATION_TTL_S` (24 h) after their last use and keeps at most `CONVERSATION_MAX_IN_MEMORY` (1000), dropping the least recently used.
+- **Confirmed incident display.** When the model drifted on confirmation (for example LOW instead of the confirmed HIGH), the incident was correctly created with the confirmed arguments, but the trace and UI showed the model's arguments. Tool calls now report the arguments that were executed.
+- **Smaller items:** `conversation_id` is limited to 64 characters; the UI no longer joins text streamed before a tool call with the final text; a mypy error in `mock_apis/seed.py` (outside the strict `agent` package) is fixed.
+
+Checked and fine: role handling (400 for unknown roles, viewers never get the write tool), request validation (422), 404 for unknown conversations, invalid tracking IDs, unknown orders, follow-up context, password on every path except `/health` (including `/docs`), HTML escaping in the UI, tool errors never leaking internals.
+

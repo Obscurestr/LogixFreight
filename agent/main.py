@@ -26,7 +26,7 @@ WEB_INDEX = Path(__file__).resolve().parent.parent / "web" / "index.html"
 
 
 class ChatRequest(BaseModel):
-    conversation_id: str | None = None
+    conversation_id: str | None = Field(default=None, max_length=64)
     message: str = Field(min_length=1, max_length=4000)
     confirm: bool | None = Field(
         default=None, description="Set by the UI Confirm/Cancel buttons to answer a pending confirmation."

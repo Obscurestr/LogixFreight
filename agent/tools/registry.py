@@ -99,10 +99,10 @@ class ToolRegistry:
         self, name: str, raw_input: dict[str, Any], ctx: ToolContext, tool_use_id: str | None = None
     ) -> ToolOutcome:
         started = time.perf_counter()
-        output = await self._dispatch(name, raw_input, ctx)
+        output, executed_input = await self._dispatch(name, raw_input, ctx)
         duration = int((time.perf_counter() - started) * 1000)
         outcome = ToolOutcome(
-            name=name, input=raw_input, output=output, duration_ms=duration, tool_use_id=tool_use_id
+            name=name, input=executed_input, output=output, duration_ms=duration, tool_use_id=tool_use_id
         )
         log.info("tool_call", tool_name=name, latency_ms=duration, ok=outcome.ok)
         return outcome
@@ -113,30 +113,35 @@ class ToolRegistry:
         """Run several tool calls of one LLM step concurrently."""
         return list(await asyncio.gather(*(self.execute(n, i, ctx, tid) for n, i, tid in calls)))
 
-    async def _dispatch(self, name: str, raw_input: dict[str, Any], ctx: ToolContext) -> dict[str, Any]:
+    async def _dispatch(
+        self, name: str, raw_input: dict[str, Any], ctx: ToolContext
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Run one tool call. Returns the output and the input that was actually used."""
         tool = self._tools.get(name)
         if tool is None:
-            return {"error": "UNKNOWN_TOOL", "message": f"No tool named {name}."}
+            return {"error": "UNKNOWN_TOOL", "message": f"No tool named {name}."}, raw_input
         try:
             args = tool.input_model.model_validate(raw_input)
         except ValidationError as exc:
             first = exc.errors()[0]
             where = ".".join(str(p) for p in first["loc"])
-            return {"error": "INVALID_INPUT", "message": f"{where}: {first['msg']}"}
+            return {"error": "INVALID_INPUT", "message": f"{where}: {first['msg']}"}, raw_input
+        used_input = raw_input
         if tool.write:
             guarded = self._guard_write(tool, args, ctx)
             if guarded is not None:
-                return guarded
+                return guarded, raw_input
             assert ctx.conversation is not None and ctx.conversation.pending_confirmation is not None
             # Execute exactly what the user saw and confirmed, then consume the confirmation.
             pending = ctx.conversation.pending_confirmation
-            args = tool.input_model.model_validate({"tracking_id": pending.tracking_id, **pending.arguments})
+            used_input = {"tracking_id": pending.tracking_id, **pending.arguments}
+            args = tool.input_model.model_validate(used_input)
             ctx.conversation.pending_confirmation = None
         try:
-            return await tool.handler(args, ctx)
+            return await tool.handler(args, ctx), used_input
         except Exception as exc:  # never leak internals to the LLM
             log.exception("tool_failed", tool_name=name, error=str(exc))
-            return {"error": "INTERNAL_ERROR", "message": "The tool failed unexpectedly."}
+            return {"error": "INTERNAL_ERROR", "message": "The tool failed unexpectedly."}, used_input
 
     @staticmethod
     def _guard_write(tool: Tool, args: BaseModel, ctx: ToolContext) -> dict[str, Any] | None:

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
+import weakref
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -39,6 +41,7 @@ LLM_UNAVAILABLE_ANSWER = (
     "Please try again in a moment."
 )
 REFUSAL_ANSWER = "Sorry, I can't help with that request."
+TOOL_NOT_RUN = "Not executed: the response ended before this tool could run."
 
 
 def load_system_prompt() -> str:
@@ -131,6 +134,17 @@ class Agent:
         self.tracer = tracer or Tracer(None)
         self.system_prompt = system_prompt or load_system_prompt()
         self.now = now or (lambda: datetime.now(UTC))
+        # One run at a time per conversation, so parallel requests cannot interleave its history.
+        self._locks: weakref.WeakValueDictionary[str, asyncio.Lock] = weakref.WeakValueDictionary()
+
+    def _lock_for(self, conversation_id: str | None) -> asyncio.Lock:
+        if not conversation_id:
+            return asyncio.Lock()  # a new conversation cannot be shared yet
+        lock = self._locks.get(conversation_id)
+        if lock is None:
+            lock = asyncio.Lock()
+            self._locks[conversation_id] = lock
+        return lock
 
     async def aclose(self) -> None:
         await self.api.aclose()
@@ -163,19 +177,21 @@ class Agent:
         confirm: bool | None = None,
         on_event: EventCallback | None = None,
     ) -> AgentResult:
-        conv = await self.conversations.get_or_create(conversation_id)  # may raise ConversationStoreError
-        cid = conv.conversation_id
-        structlog.contextvars.bind_contextvars(conversation_id=cid)
-        try:
-            result = await self._run(conv, message, role, confirm, on_event)
+        lock = self._lock_for(conversation_id)
+        async with lock:
+            conv = await self.conversations.get_or_create(conversation_id)  # may raise ConversationStoreError
+            cid = conv.conversation_id
+            structlog.contextvars.bind_contextvars(conversation_id=cid)
             try:
-                await self.conversations.save(conv)
-            except ConversationStoreError as exc:
-                # The answer is still valid; only follow-up context (and any pending proposal) is lost.
-                log.error("conversation_save_failed", error=str(exc))
-            return result
-        finally:
-            structlog.contextvars.unbind_contextvars("conversation_id")
+                result = await self._run(conv, message, role, confirm, on_event)
+                try:
+                    await self.conversations.save(conv)
+                except ConversationStoreError as exc:
+                    # The answer is still valid; only follow-up context (and any pending proposal) is lost.
+                    log.error("conversation_save_failed", error=str(exc))
+                return result
+            finally:
+                structlog.contextvars.unbind_contextvars("conversation_id")
 
     async def _run(
         self,
@@ -298,6 +314,23 @@ class Agent:
                 conv.messages.append({"role": "user", "content": results})
                 continue
 
+            if tool_uses:
+                # Cut off (max_tokens) or stopped while calling tools: every tool_use needs a result,
+                # or the next request in this conversation is rejected by the API.
+                conv.messages.append(
+                    {
+                        "role": "user",
+                        "content": [
+                            {
+                                "type": "tool_result",
+                                "tool_use_id": b["id"],
+                                "content": TOOL_NOT_RUN,
+                                "is_error": True,
+                            }
+                            for b in tool_uses
+                        ],
+                    }
+                )
             if response.stop_reason == "refusal":
                 answer, stop = _text_of(response) or REFUSAL_ANSWER, "refusal"
             elif response.stop_reason == "max_tokens":

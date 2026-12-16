@@ -467,7 +467,7 @@ def generate() -> dict[str, Any]:
     for oid, cnt in zip(order_ids, counts, strict=True):
         tids = sorted(pool[:cnt])
         pool = pool[cnt:]
-        items = []
+        items: list[dict[str, Any]] = []
         for sku, name, price in random.sample(PRODUCTS, random.randint(1, 3)):
             items.append(
                 {"sku": sku, "name": name, "quantity": random.randint(1, 4), "unit_price_eur": price}

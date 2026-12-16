@@ -58,6 +58,7 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("REDIS_REST_TOKEN", "KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_TOKEN"),
     )
     conversation_ttl_s: int = 24 * 3600
+    conversation_max_in_memory: int = 1000
 
 
 @lru_cache
