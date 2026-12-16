@@ -128,6 +128,7 @@ Seed mix: 25 on time, 10 delivered, 8 late, 5 stuck (no scan > 48h), 5 exception
 - `make test` - unit and integration tests (mock APIs in-process, `respx` and a scripted mock LLM). No API key needed. Includes 100% coverage of the delay engine (`uv run pytest --cov=agent.delay`), the seed-distribution check, and the retrieval-quality test (hit@4 on 15 question -> document pairs; currently 1.0). The retrieval test downloads the embedding model on first run.
 - `make lint` - ruff (lint + format check) and mypy (strict for `agent/`).
 - `make eval` - runs the acceptance scenarios against the **real LLM** and writes `data/evals/report.md` (see `tests/evals/`).
+  Latest result with `claude-sonnet-5-5`: **17/17 (100%)**, target 90%. See the committed [`data/evals/report.md`](data/evals/report.md) and the run history in `DECISIONS.md`. A full run takes about 1.5 minutes.
 
 ## Extending
 

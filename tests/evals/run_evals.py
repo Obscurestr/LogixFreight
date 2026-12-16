@@ -260,8 +260,11 @@ def write_report(outcomes: list[CaseOutcome], path: Path, model: str) -> float:
         by_cat[o.case["category"]].append(o)
     passed = sum(o.passed for o in outcomes)
     rate = passed / len(outcomes) if outcomes else 0.0
-    tokens_in = sum(r.usage.get("input_tokens", 0) for o in outcomes if o.run for r in o.run.results)
-    tokens_out = sum(r.usage.get("output_tokens", 0) for o in outcomes if o.run for r in o.run.results)
+    runs = [r for o in outcomes if o.run for r in o.run.results]
+    tokens_in = sum(r.usage.get("input_tokens", 0) for r in runs)
+    cache_read = sum(r.usage.get("cache_read_tokens", 0) for r in runs)
+    cache_write = sum(r.usage.get("cache_write_tokens", 0) for r in runs)
+    tokens_out = sum(r.usage.get("output_tokens", 0) for r in runs)
     lines = [
         "# Eval report",
         "",
@@ -269,7 +272,8 @@ def write_report(outcomes: list[CaseOutcome], path: Path, model: str) -> float:
         f"- Model: `{model}`",
         f"- **Pass rate: {passed}/{len(outcomes)} = {rate:.0%}** (target {TARGET_PASS_RATE:.0%}) - "
         + ("PASS" if rate >= TARGET_PASS_RATE else "FAIL"),
-        f"- Tokens: {tokens_in:,} input, {tokens_out:,} output",
+        f"- Tokens: {tokens_in:,} uncached input, {cache_read:,} cache read, {cache_write:,} cache write, "
+        f"{tokens_out:,} output",
         "",
         "## Pass rate by category",
         "",

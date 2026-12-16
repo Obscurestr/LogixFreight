@@ -197,7 +197,7 @@ class Agent:
         )
         tools = self.registry.definitions(role, has_retriever=self.retriever is not None)
         outcomes: list[ToolOutcome] = []
-        usage = {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0}
+        usage = {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0, "cache_write_tokens": 0}
         max_steps = max(1, self.settings.agent_max_steps)
         answer = ""
         stop = "final"
@@ -228,6 +228,7 @@ class Agent:
             usage["input_tokens"] += response.input_tokens
             usage["output_tokens"] += response.output_tokens
             usage["cache_read_tokens"] += response.cache_read_tokens
+            usage["cache_write_tokens"] += response.cache_write_tokens
             log.info(
                 "llm_step",
                 step=step,

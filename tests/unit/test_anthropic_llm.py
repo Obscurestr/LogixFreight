@@ -44,7 +44,12 @@ STREAM = sse(
             "content": [],
             "stop_reason": None,
             "stop_sequence": None,
-            "usage": {"input_tokens": 120, "output_tokens": 1, "cache_read_input_tokens": 100},
+            "usage": {
+                "input_tokens": 120,
+                "output_tokens": 1,
+                "cache_read_input_tokens": 100,
+                "cache_creation_input_tokens": 7,
+            },
         },
     },
     {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}},
@@ -85,7 +90,7 @@ async def test_stream_request_and_parsing() -> None:
     )
     assert deltas == ["Checking ", "now."]
     assert resp.stop_reason == "tool_use" and resp.input_tokens == 120 and resp.output_tokens == 30
-    assert resp.cache_read_tokens == 100
+    assert resp.cache_read_tokens == 100 and resp.cache_write_tokens == 7
     assert resp.content[0] == {"type": "text", "text": "Checking now."}
     assert resp.content[1]["type"] == "tool_use" and resp.content[1]["input"] == {"tracking_id": "LG10000042"}
 
