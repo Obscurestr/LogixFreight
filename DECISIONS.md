@@ -118,4 +118,5 @@ The user asked for a host that fits the app better than serverless and chose Rai
 - **Dual-stack listener.** `uvicorn --host ::` creates an IPv6-only socket (asyncio sets `IPV6_V6ONLY`), which refused IPv4 connections in a local test. `scripts/railway_serve.py` binds one socket with `IPV6_V6ONLY` off and passes it to uvicorn, so the services accept IPv4 and IPv6 (private network, health checks, public proxy). Tested locally with both roles: health, 401/200 password check, agent-to-mock calls over IPv4, IPv6 loopback.
 - **Same password** as the Vercel deployment (`APP_PASSWORD`, any user name).
 - The Vercel deployment stays as it is; local and Docker runs are unchanged.
+- **Start command in the Dockerfile.** Railway marks `railway.json` (Config as Code) as deprecated and stops reading it on 2027-01-01. The `Dockerfile` therefore has `CMD ["sh", "scripts/railway_start.sh"]`, so the services still start correctly without it; `railway.json` only adds the `/health` check and the restart policy until then. `docker-compose.yml` overrides the command, so local Docker runs are unchanged.
 

@@ -7,3 +7,5 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY . .
 RUN uv sync --frozen --no-dev
 ENV PATH="/app/.venv/bin:$PATH"
+# Default start (Railway). docker-compose.yml sets its own commands.
+CMD ["sh", "scripts/railway_start.sh"]
