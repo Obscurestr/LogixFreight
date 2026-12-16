@@ -138,14 +138,23 @@ Seed mix: 25 on time, 10 delivered, 8 late, 5 stuck (no scan > 48h), 5 exception
    class MyInput(BaseModel):
        hub_id: str = Field(description="Hub ID, e.g. WH-BEG")
 
+
    async def my_tool(args: MyInput, ctx: ToolContext) -> dict[str, Any]:
        result = await ctx.api.get(f"/v1/warehouses/{args.hub_id}")
        if not result.ok:
-           return api_error(result)          # structured error, never raise
-       return {...}                          # compact JSON; format dates with agent.formatting.jsonable
+           return api_error(result)  # structured error, never raise
+       return {...}  # compact JSON; format dates with agent.formatting.jsonable
 
-   TOOLS = [Tool(name="my_tool", description="What it does + when to use it (example question).",
-                 input_model=MyInput, handler=my_tool, write=False)]
+
+   TOOLS = [
+       Tool(
+           name="my_tool",
+           description="What it does + when to use it (example question).",
+           input_model=MyInput,
+           handler=my_tool,
+           write=False,
+       )
+   ]
    ```
 2. Register it in `ALL_TOOLS` in `agent/tools/__init__.py`. The JSON schema for the LLM comes from the Pydantic model.
 3. Set `write=True` for anything that changes state: the registry then applies the role check and the confirmation flow automatically.

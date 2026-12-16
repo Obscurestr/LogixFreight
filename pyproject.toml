@@ -18,6 +18,7 @@ dependencies = [
     "pyyaml>=6.0",
     "python-dotenv>=1.0",
     "tzdata>=2026.6",
+    "torch>=2.16.0",
 ]
 
 [dependency-groups]
@@ -65,3 +66,12 @@ ignore_missing_imports = true
 
 [tool.coverage.run]
 source = ["agent", "mock_apis"]
+
+# CPU-only PyTorch (sentence-transformers): avoids multi-GB CUDA wheels in the Docker image.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
