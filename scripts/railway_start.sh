@@ -11,7 +11,13 @@ case "${SERVICE_ROLE:-agent}" in
     exec python scripts/railway_serve.py mock_apis.main:app "$PORT"
     ;;
   agent)
-    python -m agent.rag.ingest
+    # RAG_BACKEND=static: ONNX encoder + precomputed embeddings (same rankings as Chroma,
+    # without loading PyTorch), which keeps the service well under Railway's memory limit.
+    if [ "${RAG_BACKEND:-chroma}" = "static" ]; then
+      python -m agent.rag.ingest --static
+    else
+      python -m agent.rag.ingest
+    fi
     exec python scripts/railway_serve.py agent.main:app "$PORT"
     ;;
   *)

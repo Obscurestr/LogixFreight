@@ -119,14 +119,18 @@ Seed mix: 25 on time, 10 delivered, 8 late, 5 stuck (no scan > 48h), 5 exception
 
 ## Deploy to Railway
 
-Railway runs the Docker image as two long-running services, the same layout as `docker-compose.yml`:
-Chroma + sentence-transformers, a separate mock API service and in-memory conversations. Nothing in
-the code changes; `railway.json` and `scripts/railway_start.sh` only pick the start command.
+Railway runs the Docker image as two long-running services, the same layout as `docker-compose.yml`: a
+private mock API service and the public agent with in-memory conversations. The image's default command
+`scripts/railway_start.sh` picks the app from `SERVICE_ROLE`.
 
 | Service | Variables | Network |
 |---|---|---|
 | `mocks` | `SERVICE_ROLE=mocks`, `PORT=8001` | private only (`mocks.railway.internal`) |
-| `agent` | `SERVICE_ROLE=agent`, `PORT=8000`, `MOCK_API_BASE_URL=http://${{mocks.RAILWAY_PRIVATE_DOMAIN}}:8001`, `ANTHROPIC_API_KEY`, `APP_PASSWORD` | public domain on port 8000 |
+| `agent` | `SERVICE_ROLE=agent`, `PORT=8000`, `RAG_BACKEND=static`, `MOCK_API_BASE_URL=http://${{mocks.RAILWAY_PRIVATE_DOMAIN}}:8001`, `ANTHROPIC_API_KEY`, `APP_PASSWORD` | public domain on port 8000 |
+
+`RAG_BACKEND=static` builds the precomputed-embedding index with the ONNX encoder at start-up: the same
+rankings as Chroma (the retrieval tests run on both), about 200 MB of memory instead of about 850 MB with
+PyTorch. Leave it unset to use Chroma.
 
 Steps (Railway CLI, logged in with `railway login`):
 
@@ -134,17 +138,18 @@ Steps (Railway CLI, logged in with `railway login`):
 railway init --name logistics-agent
 railway add --service mocks
 railway add --service agent
-# set the variables above with `railway variable set ... --service <name>`
-# (secrets through --stdin), then deploy each service from the repo root:
-railway up --service mocks --detach
+# set the variables above with `railway variable set ... --service <name>` (secrets through --stdin)
+railway up --service mocks --detach      # first, so mocks.railway.internal exists
 railway up --service agent --detach
 railway domain --service agent --port 8000
 ```
 
-Both services build from the same `Dockerfile`; `SERVICE_ROLE` decides which app a container runs.
-`scripts/railway_serve.py` listens on IPv4 and IPv6, which Railway's private network needs. The agent
-builds the Chroma index at start-up (about a minute, including the model download). With one agent
-replica, conversations and confirmations stay in memory as in Docker; traces are lost on redeploy.
+Set on both services (Settings, or `railway api` with the `serviceInstanceUpdate` mutation): health check
+path `/health`, timeout 300 s, restart policy ON_FAILURE. Without the health check Railway routes traffic
+to a new deployment before the agent has finished starting, which shows as 502 for about a minute.
+
+`scripts/railway_serve.py` listens on IPv4 and IPv6, which Railway's private network needs. With one agent
+replica, conversations and confirmations stay in memory; traces are lost on redeploy.
 
 ## Deploy to Vercel
 
