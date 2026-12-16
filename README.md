@@ -146,6 +146,8 @@ replica, conversations and confirmations stay in memory as in Docker; traces are
 
 ## Deploy to Vercel
 
+*Optional; the live deployment is on Railway.*
+
 The same agent runs as one Vercel Python function. A serverless function cannot hold PyTorch (over the
 500 MB bundle limit), a second service or in-process state between requests, so the deployment changes
 only these parts:

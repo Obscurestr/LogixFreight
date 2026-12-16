@@ -1,4 +1,7 @@
-"""Retrieval quality over the real KB (spec phase 4): hit@4 >= 0.85 on 15 question -> doc_id pairs."""
+"""Retrieval quality over the real KB (spec phase 4): hit@4 >= 0.85 on question -> doc_id pairs.
+
+The first 15 pairs are the spec set; the rest cover the documents added after phase 4.
+"""
 
 from __future__ import annotations
 
@@ -31,6 +34,20 @@ PAIRS = [
     ("What happens when a hub is above 90% utilization?", "hub-operations"),
     ("What are the working hours of the Novi Sad hub?", "hub-operations"),
     ("Which delays are excluded from the SLA?", "sla-policy"),
+    ("What does the status AT_HUB mean?", "shipment-status-glossary"),
+    ("What should I do when a carrier is DEGRADED?", "shipment-status-glossary"),
+    ("Can a viewer open an incident, and what fields does an incident need?", "incident-management"),
+    ("What is the incident lifecycle from OPEN to CLOSED?", "incident-management"),
+    ("What happens after the second failed delivery attempt?", "returns-failed-delivery"),
+    ("Who pays for the return when the recipient refuses the parcel?", "returns-failed-delivery"),
+    ("What is the maximum weight and size of a parcel?", "packaging-labelling"),
+    ("Where should the shipping label go on a multi-parcel shipment?", "packaging-labelling"),
+    ("Can we ship lithium batteries?", "dangerous-goods"),
+    ("Which items are prohibited?", "dangerous-goods"),
+    ("Does the SLA still apply during the Black Friday peak?", "seasonal-operations"),
+    ("Is snow on the roads force majeure?", "seasonal-operations"),
+    ("Is Orthodox Christmas a business day for deliveries?", "public-holidays"),
+    ("How do I count business days for the delivery window?", "public-holidays"),
 ]
 
 
