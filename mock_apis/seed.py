@@ -239,7 +239,7 @@ def _events(
     n = len(rows)
     out = []
     for i, (status, loc, desc, code) in enumerate(rows):
-        ts = created if n == 1 else created + (latest - created) * i / (n - 1)
+        ts = latest if n == 1 else created + (latest - created) * i / (n - 1)
         out.append(
             {
                 "timestamp_offset_h": round(ts, 2),

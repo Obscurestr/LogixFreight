@@ -22,3 +22,15 @@ Assumptions made where the spec was silent or ambiguous. Grouped by phase.
 - **Chaos layer** does not apply to `/health`, `/docs`, `/redoc` and `/openapi.json`, so health checks stay reliable when `MOCK_FAILURE_RATE=1.0`.
 - **Disruption "active"** is evaluated against the real current time: `starts_at <= now < ends_at` (or no `ends_at`).
 - **Incidents** get sequential IDs `INC-00001`, ...; creating one for an unknown shipment is a 404.
+
+## Phase 2 - Delay engine
+
+- **Closed shipments.** For `DELIVERED`, `CANCELLED` and `RETURNED`, only `DELIVERED_LATE` is evaluated; risk rules (disruption, carrier, hub, stale scan) are irrelevant once a shipment is closed.
+- **`DELIVERED_LATE` is informational:** `is_delayed=False`, `at_risk=False`, `severity="NONE"`, but `delay_hours` carries the actual lateness (useful for compensation questions). The delivery time is the latest event's timestamp.
+- **What counts as an actual delay.** `is_delayed` is true when `ETA_PAST_SLA`, `SLA_BREACHED` or `EXCEPTION_EVENT` fires. An exception is treated as an actual delay because the spec ranks it HIGH; `delay_hours` may then be 0.
+- **`delay_hours`** for open shipments is `max(0, current_eta - promised, now - promised)` in hours, rounded to 0.1.
+- **Severity boundaries:** `< 24h` MEDIUM, `24h <= x <= 72h` HIGH, `> 72h` CRITICAL. Only HIGH is upgraded to CRITICAL (priority `CRITICAL` or a `PLATINUM` customer).
+- **Strict thresholds:** stale means the scan is *older than* the limit (exactly 12h is not stale); congestion means utilization *above* 0.9 (exactly 0.90 is not congested).
+- **Remaining route** starts at the latest event's location (`"Belgrade HUB"` -> `Belgrade`), inclusive, through the destination. If the location is not on the route, the whole route is used. Both `DISRUPTION_ON_ROUTE` and `HUB_CONGESTION` look only at the remaining route; a disruption also matches when its `affected_carriers` contains the shipment's carrier. One reason is emitted per matching disruption or hub.
+- **No events:** the last scan falls back to `created_at`.
+- **Recommended action** comes from the severity (`RECOMMENDED_ACTIONS`); for exceptions, a code-specific sentence from `EXCEPTION_ACTIONS` is appended.
