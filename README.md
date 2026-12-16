@@ -115,6 +115,35 @@ Seed mix: 25 on time, 10 delivered, 8 late, 5 stuck (no scan > 48h), 5 exception
 - What's the policy for damaged shipments?
 - Open an incident for LG10000017 *(operator role; confirm with "yes" or the Confirm button)*
 
+## Deploy to Railway
+
+Railway runs the Docker image as two long-running services, the same layout as `docker-compose.yml`:
+Chroma + sentence-transformers, a separate mock API service and in-memory conversations. Nothing in
+the code changes; `railway.json` and `scripts/railway_start.sh` only pick the start command.
+
+| Service | Variables | Network |
+|---|---|---|
+| `mocks` | `SERVICE_ROLE=mocks`, `PORT=8001` | private only (`mocks.railway.internal`) |
+| `agent` | `SERVICE_ROLE=agent`, `PORT=8000`, `MOCK_API_BASE_URL=http://${{mocks.RAILWAY_PRIVATE_DOMAIN}}:8001`, `ANTHROPIC_API_KEY`, `APP_PASSWORD` | public domain on port 8000 |
+
+Steps (Railway CLI, logged in with `railway login`):
+
+```bash
+railway init --name logistics-agent
+railway add --service mocks
+railway add --service agent
+# set the variables above with `railway variable set ... --service <name>`
+# (secrets through --stdin), then deploy each service from the repo root:
+railway up --service mocks --detach
+railway up --service agent --detach
+railway domain --service agent --port 8000
+```
+
+Both services build from the same `Dockerfile`; `SERVICE_ROLE` decides which app a container runs.
+`scripts/railway_serve.py` listens on IPv4 and IPv6, which Railway's private network needs. The agent
+builds the Chroma index at start-up (about a minute, including the model download). With one agent
+replica, conversations and confirmations stay in memory as in Docker; traces are lost on redeploy.
+
 ## Deploy to Vercel
 
 The same agent runs as one Vercel Python function. A serverless function cannot hold PyTorch (over the

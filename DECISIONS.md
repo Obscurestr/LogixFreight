@@ -108,3 +108,14 @@ The user asked for a Vercel deployment and chose "adapt the app for Vercel" with
 - **Tracing** never fails a request: write errors are logged once. On Vercel traces go to `/tmp/logix-traces` (ephemeral); the structured logs are in the function logs.
 - **Packaging.** `scripts/build_vercel.py` assembles `build/vercel` (git-ignored) with the runtime packages pinned to the locally tested versions, so Vercel never installs the local-only dependencies (Chroma, sentence-transformers, PyTorch) from `pyproject.toml`. `numpy`, `onnxruntime` and `tokenizers` are now direct dependencies (they were already installed transitively). `.env*` files are excluded from the upload (`vercel link` writes an OIDC token to `.env.local`).
 - **Known limitations:** incidents created through the in-process mock API live in one instance's memory (IDs can repeat across instances); there is no rate limiting beyond the password.
+
+## Railway deployment (requested after the Vercel deployment)
+
+The user asked for a host that fits the app better than serverless and chose Railway.
+
+- **Same architecture as Docker.** Two Railway services built from the existing `Dockerfile`: `mocks` (private) and `agent` (public, password-protected). The agent uses Chroma + sentence-transformers, talks to the mock service over Railway's private network and keeps conversations in memory, so no Redis is needed while the agent runs as one replica.
+- **One config for two services.** `railway.json` sets the Dockerfile build, the `/health` health check and the start command `sh scripts/railway_start.sh`; the per-service variable `SERVICE_ROLE` (`mocks` or `agent`) selects what the container runs, mirroring the two `command:` entries in `docker-compose.yml`.
+- **Dual-stack listener.** `uvicorn --host ::` creates an IPv6-only socket (asyncio sets `IPV6_V6ONLY`), which refused IPv4 connections in a local test. `scripts/railway_serve.py` binds one socket with `IPV6_V6ONLY` off and passes it to uvicorn, so the services accept IPv4 and IPv6 (private network, health checks, public proxy). Tested locally with both roles: health, 401/200 password check, agent-to-mock calls over IPv4, IPv6 loopback.
+- **Same password** as the Vercel deployment (`APP_PASSWORD`, any user name).
+- The Vercel deployment stays as it is; local and Docker runs are unchanged.
+
