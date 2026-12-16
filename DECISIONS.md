@@ -143,3 +143,10 @@ Checked and fine: role handling (400 for unknown roles, viewers never get the wr
 ## UI without status indicators (user request)
 
 The user asked to remove the service status indicators (APIs, Knowledge base) and the role picker from the top strip. After hearing that without a role picker incidents cannot be opened from the browser, the user asked to keep the roles: the role picker (Viewer / Operator, default Viewer) now sits in the header next to "New chat". The status indicators stay removed; `/health` still reports the service status for monitoring.
+
+## Public repository and open demo (user request)
+
+- The user asked to publish the project to their GitHub repository and to remove the username/password prompt. `APP_PASSWORD` was removed from the Railway service, so the demo is open to anyone with the link. The password feature stays in the code as an option (set `APP_PASSWORD` to enable it again). Every question on the public demo uses the owner's Anthropic credits.
+- The README was rewritten for repository visitors: architecture, request flow, confirmation flow, RAG pipeline and infrastructure as Mermaid diagrams, plus screenshots of real answers from the deployed app (`docs/screenshots/`).
+- On narrow screens the input placeholder is shortened to "Ask a question…" so it fits on one line.
+

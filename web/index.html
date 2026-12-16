@@ -363,6 +363,7 @@ function resetChat() {
 
 $("composer").addEventListener("submit", (e) => { e.preventDefault(); const m = input.value; input.value = ""; send(m); });
 input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); } });
+if (matchMedia("(max-width: 860px)").matches) input.placeholder = "Ask a question…";
 $("new-chat").addEventListener("click", resetChat);
 roleSel.addEventListener("change", resetChat);
 resetChat();
