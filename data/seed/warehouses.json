@@ -1,0 +1,26 @@
+[
+  {
+    "warehouse_id": "WH-BEG",
+    "location": "Belgrade",
+    "capacity_utilization": 0.72,
+    "backlog_parcels": 340
+  },
+  {
+    "warehouse_id": "WH-NSD",
+    "location": "Novi Sad",
+    "capacity_utilization": 0.65,
+    "backlog_parcels": 120
+  },
+  {
+    "warehouse_id": "WH-NIS",
+    "location": "Nis",
+    "capacity_utilization": 0.81,
+    "backlog_parcels": 210
+  },
+  {
+    "warehouse_id": "WH-BUD",
+    "location": "Budapest",
+    "capacity_utilization": 0.94,
+    "backlog_parcels": 1870
+  }
+]

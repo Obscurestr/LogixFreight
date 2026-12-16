@@ -1,0 +1,64 @@
+[
+  {
+    "disruption_id": "DIS-001",
+    "type": "WEATHER",
+    "affected_locations": [
+      "Subotica"
+    ],
+    "affected_carriers": [],
+    "severity": "MEDIUM",
+    "starts_at_offset_h": -10,
+    "ends_at_offset_h": 30,
+    "description": "Heavy snowfall in northern Vojvodina; road closures around Subotica."
+  },
+  {
+    "disruption_id": "DIS-002",
+    "type": "STRIKE",
+    "affected_locations": [],
+    "affected_carriers": [
+      "balkanline"
+    ],
+    "severity": "HIGH",
+    "starts_at_offset_h": -36,
+    "ends_at_offset_h": null,
+    "description": "BalkanLine Logistics driver strike; linehaul departures reduced by ~60%."
+  },
+  {
+    "disruption_id": "DIS-003",
+    "type": "HUB_CAPACITY",
+    "affected_locations": [
+      "Budapest"
+    ],
+    "affected_carriers": [],
+    "severity": "MEDIUM",
+    "starts_at_offset_h": -48,
+    "ends_at_offset_h": 48,
+    "description": "Budapest hub operating above capacity after peak-season volume surge."
+  },
+  {
+    "disruption_id": "DIS-004",
+    "type": "BORDER",
+    "affected_locations": [
+      "Sofia"
+    ],
+    "affected_carriers": [],
+    "severity": "MEDIUM",
+    "starts_at_offset_h": -20,
+    "ends_at_offset_h": null,
+    "description": "Extended truck queues at the Gradina-Kalotina border crossing towards Sofia."
+  },
+  {
+    "disruption_id": "DIS-005",
+    "type": "SYSTEM",
+    "affected_locations": [
+      "Zagreb"
+    ],
+    "affected_carriers": [
+      "alpine-cargo"
+    ],
+    "severity": "LOW",
+    "starts_at_offset_h": -72,
+    "ends_at_offset_h": -60,
+    "description": "Scanner outage at Zagreb hub (resolved)."
+  }
+]

@@ -1,0 +1,936 @@
+[
+  {
+    "order_id": "ORD-000101",
+    "customer_name": "Palic Garden",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1005",
+        "name": "Espresso machine",
+        "quantity": 3,
+        "unit_price_eur": 399.0
+      },
+      {
+        "sku": "SKU-1006",
+        "name": "Winter jacket",
+        "quantity": 3,
+        "unit_price_eur": 159.0
+      }
+    ],
+    "total_value_eur": 1674.0,
+    "tracking_ids": [
+      "LG10000040"
+    ]
+  },
+  {
+    "order_id": "ORD-000102",
+    "customer_name": "Timok Tools",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1002",
+        "name": "Wireless headset",
+        "quantity": 2,
+        "unit_price_eur": 129.0
+      }
+    ],
+    "total_value_eur": 258.0,
+    "tracking_ids": [
+      "LG10000012",
+      "LG10000025"
+    ]
+  },
+  {
+    "order_id": "ORD-000103",
+    "customer_name": "Ibar Cosmetics",
+    "customer_tier": "GOLD",
+    "items": [
+      {
+        "sku": "SKU-1008",
+        "name": "Printer toner",
+        "quantity": 4,
+        "unit_price_eur": 65.0
+      }
+    ],
+    "total_value_eur": 260.0,
+    "tracking_ids": [
+      "LG10000002",
+      "LG10000047"
+    ]
+  },
+  {
+    "order_id": "ORD-000104",
+    "customer_name": "Pannonia Retail",
+    "customer_tier": "GOLD",
+    "items": [
+      {
+        "sku": "SKU-1005",
+        "name": "Espresso machine",
+        "quantity": 2,
+        "unit_price_eur": 399.0
+      }
+    ],
+    "total_value_eur": 798.0,
+    "tracking_ids": [
+      "LG10000013"
+    ]
+  },
+  {
+    "order_id": "ORD-000105",
+    "customer_name": "Timok Tools",
+    "customer_tier": "PLATINUM",
+    "items": [
+      {
+        "sku": "SKU-1010",
+        "name": "Hiking boots",
+        "quantity": 4,
+        "unit_price_eur": 139.0
+      },
+      {
+        "sku": "SKU-1006",
+        "name": "Winter jacket",
+        "quantity": 3,
+        "unit_price_eur": 159.0
+      }
+    ],
+    "total_value_eur": 1033.0,
+    "tracking_ids": [
+      "LG10000051"
+    ]
+  },
+  {
+    "order_id": "ORD-000106",
+    "customer_name": "Fruska Wines",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1006",
+        "name": "Winter jacket",
+        "quantity": 3,
+        "unit_price_eur": 159.0
+      },
+      {
+        "sku": "SKU-1010",
+        "name": "Hiking boots",
+        "quantity": 3,
+        "unit_price_eur": 139.0
+      },
+      {
+        "sku": "SKU-1008",
+        "name": "Printer toner",
+        "quantity": 3,
+        "unit_price_eur": 65.0
+      }
+    ],
+    "total_value_eur": 1089.0,
+    "tracking_ids": [
+      "LG10000058"
+    ]
+  },
+  {
+    "order_id": "ORD-000107",
+    "customer_name": "Palic Garden",
+    "customer_tier": "PLATINUM",
+    "items": [
+      {
+        "sku": "SKU-1006",
+        "name": "Winter jacket",
+        "quantity": 1,
+        "unit_price_eur": 159.0
+      }
+    ],
+    "total_value_eur": 159.0,
+    "tracking_ids": [
+      "LG10000029",
+      "LG10000036"
+    ]
+  },
+  {
+    "order_id": "ORD-000108",
+    "customer_name": "Vojvodina Agro",
+    "customer_tier": "GOLD",
+    "items": [
+      {
+        "sku": "SKU-1003",
+        "name": "Office chair",
+        "quantity": 4,
+        "unit_price_eur": 249.0
+      },
+      {
+        "sku": "SKU-1004",
+        "name": "Medical test kit",
+        "quantity": 3,
+        "unit_price_eur": 45.0
+      },
+      {
+        "sku": "SKU-1009",
+        "name": "Smartphone",
+        "quantity": 3,
+        "unit_price_eur": 649.0
+      }
+    ],
+    "total_value_eur": 3078.0,
+    "tracking_ids": [
+      "LG10000038",
+      "LG10000049"
+    ]
+  },
+  {
+    "order_id": "ORD-000109",
+    "customer_name": "Novak Electronics d.o.o.",
+    "customer_tier": "GOLD",
+    "items": [
+      {
+        "sku": "SKU-1004",
+        "name": "Medical test kit",
+        "quantity": 2,
+        "unit_price_eur": 45.0
+      },
+      {
+        "sku": "SKU-1006",
+        "name": "Winter jacket",
+        "quantity": 3,
+        "unit_price_eur": 159.0
+      }
+    ],
+    "total_value_eur": 567.0,
+    "tracking_ids": [
+      "LG10000004"
+    ]
+  },
+  {
+    "order_id": "ORD-000110",
+    "customer_name": "Petrovic Pharma",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1005",
+        "name": "Espresso machine",
+        "quantity": 1,
+        "unit_price_eur": 399.0
+      }
+    ],
+    "total_value_eur": 399.0,
+    "tracking_ids": [
+      "LG10000042",
+      "LG10000046"
+    ]
+  },
+  {
+    "order_id": "ORD-000111",
+    "customer_name": "Kalemegdan Books",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1003",
+        "name": "Office chair",
+        "quantity": 1,
+        "unit_price_eur": 249.0
+      },
+      {
+        "sku": "SKU-1008",
+        "name": "Printer toner",
+        "quantity": 3,
+        "unit_price_eur": 65.0
+      },
+      {
+        "sku": "SKU-1002",
+        "name": "Wireless headset",
+        "quantity": 4,
+        "unit_price_eur": 129.0
+      }
+    ],
+    "total_value_eur": 960.0,
+    "tracking_ids": [
+      "LG10000048",
+      "LG10000059"
+    ]
+  },
+  {
+    "order_id": "ORD-000112",
+    "customer_name": "Kalemegdan Books",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1001",
+        "name": "Laptop 14\"",
+        "quantity": 3,
+        "unit_price_eur": 899.0
+      }
+    ],
+    "total_value_eur": 2697.0,
+    "tracking_ids": [
+      "LG10000011"
+    ]
+  },
+  {
+    "order_id": "ORD-000113",
+    "customer_name": "Danube Textiles",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1007",
+        "name": "Brake pads set",
+        "quantity": 4,
+        "unit_price_eur": 79.0
+      }
+    ],
+    "total_value_eur": 316.0,
+    "tracking_ids": [
+      "LG10000019",
+      "LG10000026"
+    ]
+  },
+  {
+    "order_id": "ORD-000114",
+    "customer_name": "Vojvodina Agro",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1001",
+        "name": "Laptop 14\"",
+        "quantity": 3,
+        "unit_price_eur": 899.0
+      },
+      {
+        "sku": "SKU-1003",
+        "name": "Office chair",
+        "quantity": 1,
+        "unit_price_eur": 249.0
+      },
+      {
+        "sku": "SKU-1009",
+        "name": "Smartphone",
+        "quantity": 2,
+        "unit_price_eur": 649.0
+      }
+    ],
+    "total_value_eur": 4244.0,
+    "tracking_ids": [
+      "LG10000031"
+    ]
+  },
+  {
+    "order_id": "ORD-000115",
+    "customer_name": "Ibar Cosmetics",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1010",
+        "name": "Hiking boots",
+        "quantity": 4,
+        "unit_price_eur": 139.0
+      },
+      {
+        "sku": "SKU-1004",
+        "name": "Medical test kit",
+        "quantity": 4,
+        "unit_price_eur": 45.0
+      }
+    ],
+    "total_value_eur": 736.0,
+    "tracking_ids": [
+      "LG10000015"
+    ]
+  },
+  {
+    "order_id": "ORD-000116",
+    "customer_name": "Zlatibor Foods",
+    "customer_tier": "GOLD",
+    "items": [
+      {
+        "sku": "SKU-1007",
+        "name": "Brake pads set",
+        "quantity": 1,
+        "unit_price_eur": 79.0
+      },
+      {
+        "sku": "SKU-1005",
+        "name": "Espresso machine",
+        "quantity": 2,
+        "unit_price_eur": 399.0
+      },
+      {
+        "sku": "SKU-1001",
+        "name": "Laptop 14\"",
+        "quantity": 2,
+        "unit_price_eur": 899.0
+      }
+    ],
+    "total_value_eur": 2675.0,
+    "tracking_ids": [
+      "LG10000057"
+    ]
+  },
+  {
+    "order_id": "ORD-000117",
+    "customer_name": "Palic Garden",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1004",
+        "name": "Medical test kit",
+        "quantity": 2,
+        "unit_price_eur": 45.0
+      }
+    ],
+    "total_value_eur": 90.0,
+    "tracking_ids": [
+      "LG10000018",
+      "LG10000053"
+    ]
+  },
+  {
+    "order_id": "ORD-000118",
+    "customer_name": "Tara Sports",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1007",
+        "name": "Brake pads set",
+        "quantity": 4,
+        "unit_price_eur": 79.0
+      }
+    ],
+    "total_value_eur": 316.0,
+    "tracking_ids": [
+      "LG10000009"
+    ]
+  },
+  {
+    "order_id": "ORD-000119",
+    "customer_name": "Tisa Medical",
+    "customer_tier": "GOLD",
+    "items": [
+      {
+        "sku": "SKU-1004",
+        "name": "Medical test kit",
+        "quantity": 3,
+        "unit_price_eur": 45.0
+      }
+    ],
+    "total_value_eur": 135.0,
+    "tracking_ids": [
+      "LG10000017",
+      "LG10000021"
+    ]
+  },
+  {
+    "order_id": "ORD-000120",
+    "customer_name": "Timok Tools",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1002",
+        "name": "Wireless headset",
+        "quantity": 3,
+        "unit_price_eur": 129.0
+      },
+      {
+        "sku": "SKU-1004",
+        "name": "Medical test kit",
+        "quantity": 2,
+        "unit_price_eur": 45.0
+      }
+    ],
+    "total_value_eur": 477.0,
+    "tracking_ids": [
+      "LG10000006",
+      "LG10000034"
+    ]
+  },
+  {
+    "order_id": "ORD-000121",
+    "customer_name": "Sava Furniture",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1003",
+        "name": "Office chair",
+        "quantity": 3,
+        "unit_price_eur": 249.0
+      }
+    ],
+    "total_value_eur": 747.0,
+    "tracking_ids": [
+      "LG10000014"
+    ]
+  },
+  {
+    "order_id": "ORD-000122",
+    "customer_name": "Ibar Cosmetics",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1005",
+        "name": "Espresso machine",
+        "quantity": 3,
+        "unit_price_eur": 399.0
+      }
+    ],
+    "total_value_eur": 1197.0,
+    "tracking_ids": [
+      "LG10000010",
+      "LG10000030"
+    ]
+  },
+  {
+    "order_id": "ORD-000123",
+    "customer_name": "Tara Sports",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1005",
+        "name": "Espresso machine",
+        "quantity": 4,
+        "unit_price_eur": 399.0
+      },
+      {
+        "sku": "SKU-1007",
+        "name": "Brake pads set",
+        "quantity": 4,
+        "unit_price_eur": 79.0
+      },
+      {
+        "sku": "SKU-1010",
+        "name": "Hiking boots",
+        "quantity": 1,
+        "unit_price_eur": 139.0
+      }
+    ],
+    "total_value_eur": 2051.0,
+    "tracking_ids": [
+      "LG10000052",
+      "LG10000055",
+      "LG10000056"
+    ]
+  },
+  {
+    "order_id": "ORD-000124",
+    "customer_name": "Fruska Wines",
+    "customer_tier": "PLATINUM",
+    "items": [
+      {
+        "sku": "SKU-1006",
+        "name": "Winter jacket",
+        "quantity": 1,
+        "unit_price_eur": 159.0
+      },
+      {
+        "sku": "SKU-1005",
+        "name": "Espresso machine",
+        "quantity": 1,
+        "unit_price_eur": 399.0
+      }
+    ],
+    "total_value_eur": 558.0,
+    "tracking_ids": [
+      "LG10000027",
+      "LG10000032"
+    ]
+  },
+  {
+    "order_id": "ORD-000125",
+    "customer_name": "Sumadija Steel",
+    "customer_tier": "GOLD",
+    "items": [
+      {
+        "sku": "SKU-1010",
+        "name": "Hiking boots",
+        "quantity": 1,
+        "unit_price_eur": 139.0
+      },
+      {
+        "sku": "SKU-1001",
+        "name": "Laptop 14\"",
+        "quantity": 2,
+        "unit_price_eur": 899.0
+      },
+      {
+        "sku": "SKU-1005",
+        "name": "Espresso machine",
+        "quantity": 4,
+        "unit_price_eur": 399.0
+      }
+    ],
+    "total_value_eur": 3533.0,
+    "tracking_ids": [
+      "LG10000001",
+      "LG10000022"
+    ]
+  },
+  {
+    "order_id": "ORD-000126",
+    "customer_name": "Kalemegdan Books",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1003",
+        "name": "Office chair",
+        "quantity": 4,
+        "unit_price_eur": 249.0
+      },
+      {
+        "sku": "SKU-1007",
+        "name": "Brake pads set",
+        "quantity": 1,
+        "unit_price_eur": 79.0
+      }
+    ],
+    "total_value_eur": 1075.0,
+    "tracking_ids": [
+      "LG10000033"
+    ]
+  },
+  {
+    "order_id": "ORD-000127",
+    "customer_name": "Timok Tools",
+    "customer_tier": "GOLD",
+    "items": [
+      {
+        "sku": "SKU-1006",
+        "name": "Winter jacket",
+        "quantity": 2,
+        "unit_price_eur": 159.0
+      },
+      {
+        "sku": "SKU-1002",
+        "name": "Wireless headset",
+        "quantity": 3,
+        "unit_price_eur": 129.0
+      }
+    ],
+    "total_value_eur": 705.0,
+    "tracking_ids": [
+      "LG10000005"
+    ]
+  },
+  {
+    "order_id": "ORD-000128",
+    "customer_name": "Danube Textiles",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1007",
+        "name": "Brake pads set",
+        "quantity": 1,
+        "unit_price_eur": 79.0
+      },
+      {
+        "sku": "SKU-1009",
+        "name": "Smartphone",
+        "quantity": 4,
+        "unit_price_eur": 649.0
+      }
+    ],
+    "total_value_eur": 2675.0,
+    "tracking_ids": [
+      "LG10000024",
+      "LG10000043"
+    ]
+  },
+  {
+    "order_id": "ORD-000129",
+    "customer_name": "Timok Tools",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1002",
+        "name": "Wireless headset",
+        "quantity": 1,
+        "unit_price_eur": 129.0
+      },
+      {
+        "sku": "SKU-1007",
+        "name": "Brake pads set",
+        "quantity": 4,
+        "unit_price_eur": 79.0
+      }
+    ],
+    "total_value_eur": 445.0,
+    "tracking_ids": [
+      "LG10000028"
+    ]
+  },
+  {
+    "order_id": "ORD-000130",
+    "customer_name": "Avala Tech",
+    "customer_tier": "PLATINUM",
+    "items": [
+      {
+        "sku": "SKU-1006",
+        "name": "Winter jacket",
+        "quantity": 1,
+        "unit_price_eur": 159.0
+      },
+      {
+        "sku": "SKU-1008",
+        "name": "Printer toner",
+        "quantity": 2,
+        "unit_price_eur": 65.0
+      },
+      {
+        "sku": "SKU-1009",
+        "name": "Smartphone",
+        "quantity": 3,
+        "unit_price_eur": 649.0
+      }
+    ],
+    "total_value_eur": 2236.0,
+    "tracking_ids": [
+      "LG10000023",
+      "LG10000035"
+    ]
+  },
+  {
+    "order_id": "ORD-000131",
+    "customer_name": "Tara Sports",
+    "customer_tier": "GOLD",
+    "items": [
+      {
+        "sku": "SKU-1008",
+        "name": "Printer toner",
+        "quantity": 1,
+        "unit_price_eur": 65.0
+      },
+      {
+        "sku": "SKU-1010",
+        "name": "Hiking boots",
+        "quantity": 1,
+        "unit_price_eur": 139.0
+      }
+    ],
+    "total_value_eur": 204.0,
+    "tracking_ids": [
+      "LG10000003",
+      "LG10000037"
+    ]
+  },
+  {
+    "order_id": "ORD-000132",
+    "customer_name": "Vojvodina Agro",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1003",
+        "name": "Office chair",
+        "quantity": 4,
+        "unit_price_eur": 249.0
+      },
+      {
+        "sku": "SKU-1005",
+        "name": "Espresso machine",
+        "quantity": 1,
+        "unit_price_eur": 399.0
+      },
+      {
+        "sku": "SKU-1001",
+        "name": "Laptop 14\"",
+        "quantity": 2,
+        "unit_price_eur": 899.0
+      }
+    ],
+    "total_value_eur": 3193.0,
+    "tracking_ids": [
+      "LG10000008"
+    ]
+  },
+  {
+    "order_id": "ORD-000133",
+    "customer_name": "Tisa Medical",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1003",
+        "name": "Office chair",
+        "quantity": 4,
+        "unit_price_eur": 249.0
+      }
+    ],
+    "total_value_eur": 996.0,
+    "tracking_ids": [
+      "LG10000039"
+    ]
+  },
+  {
+    "order_id": "ORD-000134",
+    "customer_name": "Ibar Cosmetics",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1007",
+        "name": "Brake pads set",
+        "quantity": 4,
+        "unit_price_eur": 79.0
+      },
+      {
+        "sku": "SKU-1008",
+        "name": "Printer toner",
+        "quantity": 2,
+        "unit_price_eur": 65.0
+      }
+    ],
+    "total_value_eur": 446.0,
+    "tracking_ids": [
+      "LG10000020",
+      "LG10000044"
+    ]
+  },
+  {
+    "order_id": "ORD-000135",
+    "customer_name": "Zlatibor Foods",
+    "customer_tier": "GOLD",
+    "items": [
+      {
+        "sku": "SKU-1004",
+        "name": "Medical test kit",
+        "quantity": 2,
+        "unit_price_eur": 45.0
+      },
+      {
+        "sku": "SKU-1009",
+        "name": "Smartphone",
+        "quantity": 1,
+        "unit_price_eur": 649.0
+      }
+    ],
+    "total_value_eur": 739.0,
+    "tracking_ids": [
+      "LG10000050"
+    ]
+  },
+  {
+    "order_id": "ORD-000136",
+    "customer_name": "Tisa Medical",
+    "customer_tier": "GOLD",
+    "items": [
+      {
+        "sku": "SKU-1006",
+        "name": "Winter jacket",
+        "quantity": 3,
+        "unit_price_eur": 159.0
+      },
+      {
+        "sku": "SKU-1009",
+        "name": "Smartphone",
+        "quantity": 1,
+        "unit_price_eur": 649.0
+      }
+    ],
+    "total_value_eur": 1126.0,
+    "tracking_ids": [
+      "LG10000060"
+    ]
+  },
+  {
+    "order_id": "ORD-000137",
+    "customer_name": "Avala Tech",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1010",
+        "name": "Hiking boots",
+        "quantity": 4,
+        "unit_price_eur": 139.0
+      },
+      {
+        "sku": "SKU-1008",
+        "name": "Printer toner",
+        "quantity": 4,
+        "unit_price_eur": 65.0
+      },
+      {
+        "sku": "SKU-1003",
+        "name": "Office chair",
+        "quantity": 3,
+        "unit_price_eur": 249.0
+      }
+    ],
+    "total_value_eur": 1563.0,
+    "tracking_ids": [
+      "LG10000007"
+    ]
+  },
+  {
+    "order_id": "ORD-000138",
+    "customer_name": "Fruska Wines",
+    "customer_tier": "GOLD",
+    "items": [
+      {
+        "sku": "SKU-1007",
+        "name": "Brake pads set",
+        "quantity": 2,
+        "unit_price_eur": 79.0
+      },
+      {
+        "sku": "SKU-1008",
+        "name": "Printer toner",
+        "quantity": 2,
+        "unit_price_eur": 65.0
+      },
+      {
+        "sku": "SKU-1006",
+        "name": "Winter jacket",
+        "quantity": 4,
+        "unit_price_eur": 159.0
+      }
+    ],
+    "total_value_eur": 924.0,
+    "tracking_ids": [
+      "LG10000016",
+      "LG10000041"
+    ]
+  },
+  {
+    "order_id": "ORD-000139",
+    "customer_name": "Pannonia Retail",
+    "customer_tier": "PLATINUM",
+    "items": [
+      {
+        "sku": "SKU-1001",
+        "name": "Laptop 14\"",
+        "quantity": 4,
+        "unit_price_eur": 899.0
+      },
+      {
+        "sku": "SKU-1006",
+        "name": "Winter jacket",
+        "quantity": 4,
+        "unit_price_eur": 159.0
+      }
+    ],
+    "total_value_eur": 4232.0,
+    "tracking_ids": [
+      "LG10000054"
+    ]
+  },
+  {
+    "order_id": "ORD-000140",
+    "customer_name": "Ibar Cosmetics",
+    "customer_tier": "STANDARD",
+    "items": [
+      {
+        "sku": "SKU-1003",
+        "name": "Office chair",
+        "quantity": 2,
+        "unit_price_eur": 249.0
+      },
+      {
+        "sku": "SKU-1008",
+        "name": "Printer toner",
+        "quantity": 3,
+        "unit_price_eur": 65.0
+      },
+      {
+        "sku": "SKU-1001",
+        "name": "Laptop 14\"",
+        "quantity": 1,
+        "unit_price_eur": 899.0
+      }
+    ],
+    "total_value_eur": 1592.0,
+    "tracking_ids": [
+      "LG10000045"
+    ]
+  }
+]

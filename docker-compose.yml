@@ -1,0 +1,34 @@
+services:
+  mocks:
+    build: .
+    command: sh -c "python -m mock_apis.seed && uvicorn mock_apis.main:app --host 0.0.0.0 --port 8001"
+    environment:
+      MOCK_LATENCY_MS: ${MOCK_LATENCY_MS:-0}
+      MOCK_FAILURE_RATE: ${MOCK_FAILURE_RATE:-0.0}
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+      retries: 10
+
+  agent:
+    build: .
+    command: sh -c "python -m agent.rag.ingest && uvicorn agent.main:app --host 0.0.0.0 --port 8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MOCK_API_BASE_URL: http://mocks:8001
+    ports:
+      - "8000:8000"
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+      - agent-data:/app/data/traces
+    depends_on:
+      mocks:
+        condition: service_healthy
+
+volumes:
+  hf-cache:
+  agent-data:

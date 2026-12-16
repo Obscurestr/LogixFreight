@@ -1,0 +1,37 @@
+[
+  {
+    "carrier_id": "swiftpost",
+    "name": "SwiftPost",
+    "on_time_rate_30d": 0.95,
+    "status": "OPERATIONAL",
+    "notes": "Express-focused domestic carrier."
+  },
+  {
+    "carrier_id": "danube-express",
+    "name": "Danube Express",
+    "on_time_rate_30d": 0.92,
+    "status": "OPERATIONAL",
+    "notes": "Regional road freight along the Danube corridor."
+  },
+  {
+    "carrier_id": "balkanline",
+    "name": "BalkanLine Logistics",
+    "on_time_rate_30d": 0.78,
+    "status": "DEGRADED",
+    "notes": "Driver strike in progress; reduced linehaul capacity."
+  },
+  {
+    "carrier_id": "alpine-cargo",
+    "name": "Alpine Cargo",
+    "on_time_rate_30d": 0.9,
+    "status": "OPERATIONAL",
+    "notes": "International lanes to Austria and Germany."
+  },
+  {
+    "carrier_id": "eurolink",
+    "name": "EuroLink Parcel",
+    "on_time_rate_30d": 0.88,
+    "status": "OPERATIONAL",
+    "notes": null
+  }
+]
