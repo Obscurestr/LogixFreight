@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     mock_failure_rate: float = 0.0
     agent_max_steps: int = 8
     rag_top_k: int = 4
-    rag_min_score: float = 0.25
+    rag_min_score: float = 0.3
     app_timezone: str = "Europe/Belgrade"
     log_level: str = "INFO"
 

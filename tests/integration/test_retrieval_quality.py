@@ -1,0 +1,81 @@
+"""Retrieval quality over the real KB (spec phase 4): hit@4 >= 0.85 on 15 question -> doc_id pairs."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from agent.config import Settings
+from agent.rag.ingest import build_index
+from agent.rag.retriever import HybridRetriever
+
+pytestmark = pytest.mark.rag
+
+PAIRS = [
+    ("What is the SLA for EXPRESS within the region?", "sla-policy"),
+    ("How many business days does STANDARD delivery take to Vienna?", "sla-policy"),
+    ("What should I do when a shipment is delayed by more than 72 hours?", "delay-handling-sop"),
+    ("Who do I escalate a CRITICAL delay to and how fast?", "escalation-matrix"),
+    (
+        "A PLATINUM customer's shipment is 3 days late - what compensation do they get?",
+        "customer-compensation-policy",
+    ),
+    ("What's the policy for damaged shipments?", "claims-process"),
+    ("When is a shipment declared lost?", "claims-process"),
+    ("Why would a parcel be held at customs between Serbia and the EU?", "customs-guide"),
+    ("What does exception code ADDRESS_ISSUE mean?", "exception-codes"),
+    ("What is the cut-off time for BalkanLine?", "carrier-balkanline"),
+    ("How do I escalate a problem with Alpine Cargo?", "carrier-alpine-cargo"),
+    ("Do customers have to pay customs duties?", "faq-customer"),
+    ("What happens when a hub is above 90% utilization?", "hub-operations"),
+    ("What are the working hours of the Novi Sad hub?", "hub-operations"),
+    ("Which delays are excluded from the SLA?", "sla-policy"),
+]
+
+
+@pytest.fixture(scope="module")
+def retriever(tmp_path_factory: pytest.TempPathFactory) -> HybridRetriever:
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+    chroma_dir: Path = tmp_path_factory.mktemp("chroma")
+    build_index(settings.kb_dir, chroma_dir, settings.embedding_model)
+    return HybridRetriever(
+        chroma_dir, settings.embedding_model, default_top_k=4, min_score=settings.rag_min_score
+    )
+
+
+def test_hit_at_4(retriever: HybridRetriever) -> None:
+    misses = []
+    for question, doc_id in PAIRS:
+        got = [r["doc_id"] for r in retriever.search(question)["results"]]
+        if doc_id not in got:
+            misses.append((question, doc_id, got))
+    hit_rate = 1 - len(misses) / len(PAIRS)
+    assert hit_rate >= 0.85, misses
+
+
+def test_results_carry_source_and_section(retriever: HybridRetriever) -> None:
+    results = retriever.search("What is the SLA for EXPRESS within the region?")["results"]
+    assert len(results) == 4
+    top = results[0]
+    assert top["source"] == "sla-policy.md" and top["section"] and top["text"]
+
+
+def test_off_topic_returns_no_relevant_documents(retriever: HybridRetriever) -> None:
+    for q in ("Give me a recipe for lasagna", "Who won the football world cup?"):
+        out = retriever.search(q)
+        assert out["results"] == [] and out["note"] == "NO_RELEVANT_DOCUMENTS"
+
+
+def test_category_filter_and_top_k(retriever: HybridRetriever) -> None:
+    out = retriever.search("escalation contact", top_k=2, category="carrier")
+    assert len(out["results"]) == 2
+    assert all(r["category"] == "carrier" for r in out["results"])
+
+
+def test_idempotent_ingest(tmp_path: Path) -> None:
+    settings = Settings(_env_file=None)  # type: ignore[call-arg]
+    first = build_index(settings.kb_dir, tmp_path, settings.embedding_model)
+    second = build_index(settings.kb_dir, tmp_path, settings.embedding_model)
+    r = HybridRetriever(tmp_path, settings.embedding_model)
+    assert len(first) == len(second) == r.count()

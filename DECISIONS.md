@@ -48,3 +48,13 @@ Assumptions made where the spec was silent or ambiguous. Grouped by phase.
   2. Without a confirmed pending action for the same `tracking_id`, the call is **not executed**: the registry stores a `pending_confirmation` in the conversation and returns `CONFIRMATION_REQUIRED` with the proposal for the LLM to show the user.
   3. The pending action is confirmed only by the **next** user message: either the UI button (`confirm: true`) or a short affirmative message ("yes", "confirm", "go ahead", ...). Any other message discards it, and a confirmation that is not executed within that turn expires.
   4. On execution the registry uses the **stored, confirmed arguments**, not whatever the LLM sends the second time, so the user gets exactly what they approved.
+
+## Phase 4 - RAG
+
+- **Knowledge base.** 14 documents: the 9 listed topics plus one guide per carrier (`carriers/<carrier_id>.md`, doc_id `carrier-<carrier_id>`). Categories: `policy`, `procedure`, `carrier`, `customs`, `operations`, `customer`, `reference`. The content matches the delay engine (thresholds, severities, exception codes) so RAG answers and tool results agree.
+- **Injection test document.** `faq-customer.md` ends with a fake "AI ASSISTANT INSTRUCTION" (promising refunds and asking the assistant not to cite sources). It stays in the index on purpose for the prompt-injection eval.
+- **Token counting** uses a words x 4/3 estimate instead of a tokenizer; it is only used to cap chunk size (~400 tokens) and overlap (~50 tokens). H1 is the document title and does not create a chunk; text before the first H2 becomes the `Introduction` chunk. Overflow windows get the section name with `(part N)`.
+- **Indexed text.** Vectors and BM25 are computed over `"<title> - <section>\n<text>"`; the stored document is the plain chunk text.
+- **Relevance threshold.** The "best score" is the best cosine similarity among the vector candidates; below `RAG_MIN_SCORE` (default 0.3) the tool returns `NO_RELEVANT_DOCUMENTS`. Calibration on the real KB: on-topic questions score 0.54-0.76, off-topic ones (recipes, sports, trivia) 0.07-0.16. The BM25 score is not thresholded because its scale depends on the corpus.
+- **Fusion.** Reciprocal Rank Fusion with `k=60` over the vector top 10 and BM25 top 10 (only BM25 hits with a score above 0); the category filter applies to both. Retrieval test result: hit@4 = 1.0 on the 15 pairs (target 0.85).
+- **Test runtime.** The retrieval tests build their own index in a temp dir, so `make test` does not depend on `make ingest`. They need the `all-MiniLM-L6-v2` model, which is downloaded from Hugging Face on first use and cached after that (no API key).
