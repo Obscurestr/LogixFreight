@@ -34,3 +34,17 @@ Assumptions made where the spec was silent or ambiguous. Grouped by phase.
 - **Remaining route** starts at the latest event's location (`"Belgrade HUB"` -> `Belgrade`), inclusive, through the destination. If the location is not on the route, the whole route is used. Both `DISRUPTION_ON_ROUTE` and `HUB_CONGESTION` look only at the remaining route; a disruption also matches when its `affected_carriers` contains the shipment's carrier. One reason is emitted per matching disruption or hub.
 - **No events:** the last scan falls back to `created_at`.
 - **Recommended action** comes from the severity (`RECOMMENDED_ACTIONS`); for exceptions, a code-specific sentence from `EXCEPTION_ACTIONS` is appended.
+
+## Phase 3 - Tools and HTTP client
+
+- **Retry policy.** Only `503` and timeouts are retried (2 retries, backoff `0.25s * 2^n`). A connection error (service down) is not retried and maps straight to `UPSTREAM_UNAVAILABLE`, because retrying cannot help within one request.
+- **ID normalization.** Tools strip whitespace and upper-case IDs (`lg10000042` -> `LG10000042`) before validating the format. Invalid IDs return `{"error": "INVALID_*_ID", "hint": ...}` without an HTTP call.
+- **Compact tool output.** Dates are pre-formatted as `MMM d, yyyy HH:mm` in `APP_TIMEZONE`, so the LLM never converts time zones itself; `None` fields are dropped.
+- **Extra tool files.** `check_delay` / `find_delayed_shipments` live in `agent/tools/delays.py` and `get_warehouse_status` in `agent/tools/warehouses.py` (the spec's file list had no place for them).
+- **`check_delay` degrades gracefully.** The shipment itself is required; if carrier, hubs, order or disruptions cannot be fetched, the engine runs without them and the result lists `data_not_verified`, so the agent can say what it could not check.
+- **`find_delayed_shipments`** pages through `/v1/shipments` (50 per page), assesses each shipment with its latest event (the list endpoint has no history; every rule only needs the latest event), and fetches orders only for HIGH results, since customer tier can only raise HIGH to CRITICAL. The result is split into `delayed` and `at_risk`, sorted by severity and then delay hours. `min_severity` defaults to `LOW`, which includes at-risk shipments.
+- **Write-action confirmation, enforced in the registry.** For `create_incident`:
+  1. Role `viewer` gets `PERMISSION_DENIED` (and the tool is not offered to the LLM in the first place).
+  2. Without a confirmed pending action for the same `tracking_id`, the call is **not executed**: the registry stores a `pending_confirmation` in the conversation and returns `CONFIRMATION_REQUIRED` with the proposal for the LLM to show the user.
+  3. The pending action is confirmed only by the **next** user message: either the UI button (`confirm: true`) or a short affirmative message ("yes", "confirm", "go ahead", ...). Any other message discards it, and a confirmation that is not executed within that turn expires.
+  4. On execution the registry uses the **stored, confirmed arguments**, not whatever the LLM sends the second time, so the user gets exactly what they approved.
